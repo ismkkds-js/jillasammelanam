@@ -137,11 +137,11 @@ footer b{display:block;font:700 17px/1.4 "ISM Stencil",Georgia,serif;letter-spac
 .bar .btn{width:100%;max-width:520px;margin:0 auto;display:flex}
 
 @media (min-width:900px){
- .hero{display:grid;grid-template-columns:minmax(0,1fr) 46%;min-height:min(100vh,860px)}
- .hero-bg{left:auto;right:0;top:0;bottom:0;width:46%;aspect-ratio:auto}
- .hero-bg img{object-position:center 70%;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%);mask-image:linear-gradient(to right,transparent 0,#000 22%)}
- .hero::after{background:linear-gradient(90deg,rgba(77,1,20,.4),rgba(77,1,20,0) 55%)}
- .hero-in{grid-column:1;max-width:620px;padding:40px 48px;justify-content:center;margin:0 0 0 auto}
+ .hero{display:grid;grid-template-columns:minmax(0,560px) minmax(0,460px);justify-content:center;align-items:center;column-gap:clamp(32px,5vw,80px);padding:40px 32px;min-height:min(100vh,900px)}
+ .hero-bg{position:relative;grid-column:2;grid-row:1;inset:auto;width:100%;height:min(82vh,720px);aspect-ratio:auto;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+ .hero-bg img{object-position:center 75%;-webkit-mask-image:none;mask-image:none}
+ .hero::after{background:radial-gradient(ellipse at 30% 40%,rgba(101,13,36,.0),rgba(40,0,10,.35))}
+ .hero-in{grid-column:1;grid-row:1;max-width:560px;padding:0;margin:0}
  .brand{width:250px}.slogan{width:190px}.title{width:480px}
  .cta{grid-template-columns:1fr 1fr}
  .sec{padding:64px 24px}
