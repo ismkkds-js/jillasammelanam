@@ -198,7 +198,8 @@ footer b{display:block;font:700 15px/1.4 Georgia,serif;letter-spacing:.14em;colo
    <form id="rf" novalidate>
     <label for="rn">പേര്</label><input type="text" id="rn" maxlength="60" autocomplete="name" required>
     <label for="rp">WhatsApp നമ്പർ</label><input type="tel" id="rp" inputmode="numeric" maxlength="14" placeholder="10 അക്ക നമ്പർ" autocomplete="tel" required>
-    <label for="rm">മണ്ഡലം</label><select id="rm" required><option value="">തിരഞ്ഞെടുക്കുക</option><option>Beypore</option><option>Elathur West</option><option>City South</option><option>Koduvally East</option><option>Mukkam</option><option>Elathur East</option><option>Civil</option><option>Koduvally West</option><option>Feroke</option><option>Pallikkandy</option><option>City</option></select>
+    <label for="rm">മണ്ഡലം</label><select id="rm"><option value="">തിരഞ്ഞെടുക്കുക</option><option>Feroke</option><option>Koduvally East</option><option>Koduvally West</option><option>Beypore</option><option>Mukkam</option><option>Mankavu</option><option>Elathoor East</option><option>Elathoor West</option><option>City</option><option>Civil</option><option>City South</option><option>Other</option></select>
+    <label for="ru">യൂണിറ്റ്</label><input type="text" id="ru" maxlength="60" list="units" autocomplete="off" autocapitalize="words"><datalist id="units"></datalist>
     <label for="rc">നിങ്ങളോടൊപ്പം വരുന്നവർ (എണ്ണം)</label><input type="number" id="rc" min="0" max="20" value="0" inputmode="numeric">
     <p class="note">സ്വന്തമായി രജിസ്റ്റർ ചെയ്യാത്ത കുടുംബാംഗങ്ങളെ മാത്രം എണ്ണുക. ഫോൺ ഉള്ളവർ ഈ ലിങ്ക് വഴി സ്വയം രജിസ്റ്റർ ചെയ്യട്ടെ.</p>
     <p class="err" id="rerr" role="alert"></p>
@@ -318,22 +319,24 @@ $('sWa').href='https://wa.me/?text='+encodeURIComponent(SITE_MSG+BASE);
 $('sFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(BASE);
 $('sCp').onclick=async()=>{try{await navigator.clipboard.writeText(BASE);$('cpok').hidden=false}catch(e){prompt('Copy',BASE)}};
 
-/* --- registration (same fields, checks and Sheet data as before) --- */
+/* --- registration (same fields and checks as before, plus Unit; zone and unit may be left empty) --- */
+const UNITS={"Feroke":["Athanikkal","Ramanattukara","Thiruthiyad","Azhinjilam","Karad","Kadalundi","Chaliyam","Farook College","Karuvanthuruthy","Kadambura","Vayoor"],"Koduvally East":["Puthur","Kallurutti","Thiruvambadi","Pravil","Thamarassery","Omassery","Karuvanpoyil","Thechiyad","Punnakkal","Poolapoyil","Maloram","Koduvally"],"Koduvally West":["Parannur","Arambram","South Koduvally","Pullorammal","Elettil","Madavoor","Kunnamangalam","Muttanchery","Narikkuni","Pannur","Kacherimukku","Padanilam","Karukulangara"],"Beypore":["Areekad","Kambiliparamba","Olavanna Cultural Centre","Rahman Bazar","Naduvattam","Ullissherikunnu","Kundayithode","Arakkinar","Mathottam","Modern","Perumanna","Nallalam","Puttur Madam","Beypore","Marad"],"Mukkam":["Pottammal","Erahimave","Kakkad","Nellikkaparamba","Pannikode","CMR","Koolimadu","SKDR","Cheruvadi","Karaliparamba","Kodiyathur"],"Mankavu":["Kommeri","Pattelthazham","Mankavu","Kinasseri","North Kinasseri","Pokkunnu"],"Elathoor East":["Nanmanda Central","Palath","Pallipoyil","Karakkunnath","Kakkur","PC Palam","Punnaseri","Kandoth Para","Palath Town","Nanmanda"],"Elathoor West":["Puthiyangadi","Koya Road","Eranhikkal","Atholi","Thalakulathur"],"City":["Idiyangara","Mukhdar MK Road","Ashokapuram","Chinthavalappu","Francis Road","Kundungal","Puthiyakadavu","Vellayil","Puthiyapalam"],"Civil":["Civil Station","Paropadi","Vengeri","Kannadikkal","Kovoor","Nadakkavu","Kakkodi","Vellimadu Kunnu","Karaparamba","Makkada"],"City South":["Chakkumkadavu","Quba","Payyanakkal","Nadanchery","Aanamadu","Vadhirahma","Thiruvannur","Kannanchery","Meenchanda","Kallai","Kuttiyil Padi","Hidaya"]};
+function fillUnits(){const z=$('rm').value,l=UNITS[z]||(z==='Other'?[]:Object.values(UNITS).flat());$('units').innerHTML=[...new Set(l)].sort().map(u=>'<option value="'+u+'">').join('')}
+$('rm').addEventListener('change',fillUnits);fillUnits();
 function prefill(r){if(!r)return;$('nm').value=r.name;$('md').value=r.mandalam;$('nmc').textContent=r.name.length+' / 40';$('dname').textContent=r.name+', രജിസ്ട്രേഷൻ പൂർത്തിയായി';if(posterReady&&window.__draw)window.__draw()}
 try{prefill(JSON.parse(localStorage.getItem('ismReg')))}catch(e){}
 function showDone(on){$('regCard').hidden=on;$('v-done').hidden=!on}
 $('again').onclick=()=>{showDone(false);history.replaceState(null,'',location.pathname);$('rn').focus()};
 let busy=false;
 $('rf').onsubmit=async e=>{e.preventDefault();if(busy)return;const err=$('rerr');err.textContent='';
- const name=$('rn').value.trim(),phone=$('rp').value.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,''),mandalam=$('rm').value,companions=Math.max(0,Math.min(20,parseInt($('rc').value)||0));
+ const name=$('rn').value.trim(),phone=$('rp').value.replace(/\D/g,'').replace(/^(91|0)(?=\d{10}$)/,''),mandalam=$('rm').value,unit=$('ru').value.trim().replace(/\s+/g,' ').slice(0,60),companions=Math.max(0,Math.min(20,parseInt($('rc').value)||0));
  if(name.length<2){err.textContent='പേര് ചേർക്കുക.';$('rn').focus();return}
  if(!/^[6-9]\d{9}$/.test(phone)){err.textContent='ശരിയായ 10 അക്ക WhatsApp നമ്പർ ചേർക്കുക.';$('rp').focus();return}
- if(!mandalam){err.textContent='മണ്ഡലം തിരഞ്ഞെടുക്കുക.';$('rm').focus();return}
  if(CFG.scriptUrl.startsWith('PASTE')){err.textContent='രജിസ്ട്രേഷൻ ഇതുവരെ തുടങ്ങിയിട്ടില്ല.';return}
  const btn=$('rsub');busy=true;btn.disabled=true;btn.innerHTML='<span class="spin" aria-hidden="true"></span>സേവ് ചെയ്യുന്നു…';
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
- try{const r=await fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify({name,phone,mandalam,companions}),signal:ac.signal});const j=await r.json();
-  if(!j.ok)throw 0;const rec={name,mandalam};localStorage.setItem('ismReg',JSON.stringify(rec));prefill(rec);$('rf').reset();
+ try{const r=await fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify({name,phone,mandalam,unit,companions}),signal:ac.signal});const j=await r.json();
+  if(!j.ok)throw 0;const rec={name,mandalam:mandalam==='Other'?'':mandalam};localStorage.setItem('ismReg',JSON.stringify(rec));prefill(rec);$('rf').reset();fillUnits();
   history.replaceState(null,'','#done');showDone(true);$('register').scrollIntoView({behavior:'smooth',block:'start'});$('v-done').focus({preventScroll:true})}
  catch(x){err.textContent='സേവ് ചെയ്യാനായില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും ശ്രമിക്കുക.'}
  clearTimeout(to);busy=false;btn.disabled=false;btn.textContent='രജിസ്റ്റർ ചെയ്യുക'};
