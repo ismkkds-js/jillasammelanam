@@ -338,14 +338,15 @@ $('rf').onsubmit=async e=>{e.preventDefault();if(busy)return;const err=$('rerr')
  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
  try{const r=await fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify({name,phone,mandalam,unit,companions}),signal:ac.signal});const j=await r.json();
   if(!j.ok)throw 0;const rec={name,mandalam:mandalam==='Other'?'':mandalam};localStorage.setItem('ismReg',JSON.stringify(rec));prefill(rec);$('rf').reset();fillUnits();
-  history.replaceState(null,'','#done');showDone(true);$('register').scrollIntoView({behavior:'smooth',block:'start'});$('v-done').focus({preventScroll:true})}
+  history.replaceState(null,'','#done');showDone(true);$('bar')&&$('bar').classList.remove('on');$('register').scrollIntoView({behavior:'smooth',block:'start'});$('v-done').focus({preventScroll:true})}
  catch(x){err.textContent='സേവ് ചെയ്യാനായില്ല. ഇന്റർനെറ്റ് നോക്കി വീണ്ടും ശ്രമിക്കുക.'}
  clearTimeout(to);busy=false;btn.disabled=false;btn.textContent='രജിസ്റ്റർ ചെയ്യുക'};
 
 /* --- sticky register bar on phones --- */
+/* hidden once this phone has registered, and over the register and poster sections */
 if('IntersectionObserver' in window&&$('bar')){const seen=new Set();
- const io=new IntersectionObserver(es=>{es.forEach(x=>x.isIntersecting?seen.add(x.target):seen.delete(x.target));$('bar').classList.toggle('on',seen.size===0)},{threshold:0});
- [$('regBtn'),$('register'),document.querySelector('footer')].forEach(el=>io.observe(el));}
+ const io=new IntersectionObserver(es=>{es.forEach(x=>x.isIntersecting?seen.add(x.target):seen.delete(x.target));$('bar').classList.toggle('on',seen.size===0&&!localStorage.getItem('ismReg'))},{threshold:0});
+ [$('regBtn'),$('register'),$('poster'),document.querySelector('footer')].forEach(el=>io.observe(el));}
 
 /* --- selfie poster maker (loads its frame only when needed) --- */
 function initPoster(){if(posterReady||!CFG.selfiePoster)return;posterReady=true;
