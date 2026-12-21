@@ -108,7 +108,7 @@ form .b-maroon{margin-top:18px}
 .pm{background:var(--maroon);color:var(--ivory)}
 .pm h2{color:#fff}.pm .kicker{color:var(--yellow)}
 .pm-grid{display:grid;gap:18px}
-.prev canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.4);touch-action:none;display:block;background:#7a0d20;cursor:grab}
+.prev canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.4);display:block;background:#7a0d20}
 .tip{font-size:14px;color:#f1dcc9;margin:10px 2px 0}
 .pm .card{color:var(--ink);padding:18px 16px;margin-bottom:12px;box-shadow:none}
 .pm .card h3{font-weight:800;font-size:18px;margin:0 0 8px;color:var(--maroon)}
@@ -407,15 +407,24 @@ $('camShot').onclick=()=>{if(!stream||!vid.videoWidth)return;const c=document.cr
 $('reset').onclick=()=>{sc=1;ox=oy=0;$('zoom').value=1;draw()};
 $('zoom').oninput=e=>{sc=+e.target.value;clamp();draw()};
 ['nm','md'].forEach(i=>$(i).addEventListener('input',()=>{$('nmc').textContent=$('nm').value.length+' / 40';$('out').style.display='none';draw()}));
-let drag=null;const pts=new Map();
-cv.addEventListener('pointerdown',e=>{if(!photo)return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,ox,oy,sc,d:null}});
-cv.addEventListener('pointermove',e=>{if(!drag||!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const k=1080/cv.clientWidth;
- if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(!drag.d)drag.d=d;sc=Math.min(4,Math.max(1,drag.sc*d/drag.d));$('zoom').value=sc}
- else{ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k}
- clamp();draw()});
-const up=e=>{pts.delete(e.pointerId);if(pts.size===0)drag=null;else{const p=[...pts.values()][0];drag={x:p.x,y:p.y,ox,oy,sc,d:null}}};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{if(!photo)return;e.preventDefault();sc=Math.min(4,Math.max(1,sc*(e.deltaY<0?1.06:0.94)));$('zoom').value=sc;clamp();draw()},{passive:false});
+/* drag and pinch work only inside the photo window; touches on the rest of the frame scroll the page */
+const inHole=(x,y)=>{const r=cv.getBoundingClientRect(),k=1080/r.width,px=(x-r.left)*k,py=(y-r.top)*k;return px>=H.x&&px<=H.x+H.w&&py>=H.y&&py<=H.y+H.h};
+let g=null;
+const pinchDist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+function gStart(t){g={x:t[0].clientX,y:t[0].clientY,ox,oy,sc,d:t.length>1?pinchDist(t):null}}
+function gMove(t){const k=1080/cv.clientWidth;
+ if(t.length>1&&g.d){sc=Math.min(4,Math.max(1,g.sc*pinchDist(t)/g.d));$('zoom').value=sc}
+ else{ox=g.ox+(t[0].clientX-g.x)*k;oy=g.oy+(t[0].clientY-g.y)*k}
+ clamp();draw()}
+cv.addEventListener('touchstart',e=>{if(!photo)return;const t=[...e.touches];
+ if(!g&&!inHole(t[0].clientX,t[0].clientY))return;e.preventDefault();gStart(t)},{passive:false});
+cv.addEventListener('touchmove',e=>{if(!g)return;e.preventDefault();gMove([...e.touches])},{passive:false});
+const tEnd=e=>{if(!g)return;const t=[...e.touches];if(t.length)gStart(t);else g=null};
+cv.addEventListener('touchend',tEnd);cv.addEventListener('touchcancel',tEnd);
+cv.addEventListener('mousedown',e=>{if(!photo||!inHole(e.clientX,e.clientY))return;e.preventDefault();gStart([e]);
+ const mv=ev=>gMove([ev]),upm=()=>{g=null;removeEventListener('mousemove',mv);removeEventListener('mouseup',upm)};addEventListener('mousemove',mv);addEventListener('mouseup',upm)});
+cv.addEventListener('mousemove',e=>{cv.style.cursor=photo&&inHole(e.clientX,e.clientY)?(g?'grabbing':'grab'):'default'});
+cv.addEventListener('wheel',e=>{if(!photo||!inHole(e.clientX,e.clientY))return;e.preventDefault();sc=Math.min(4,Math.max(1,sc*(e.deltaY<0?1.06:0.94)));$('zoom').value=sc;clamp();draw()},{passive:false});
 let blob=null;
 const msg='ഞാനും പങ്കെടുക്കുന്നു! ISM കോഴിക്കോട് സൗത്ത് ജില്ലാ സമ്മേളനം, 1 ജനുവരി 2027, വെള്ളി, വൈകിട്ട് 4 മുതൽ, ടൗൺ ഹാൾ, കോഴിക്കോട്. നിങ്ങളുടെ പോസ്റ്റർ ഇവിടെ തയ്യാറാക്കൂ: '+PAGE_URL;
 $('make').onclick=()=>{draw();cv.toBlob(b=>{blob=b;$('res').src=URL.createObjectURL(b);$('out').style.display='block';$('dl').hidden=false;$('sh').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([b],'p.png',{type:'image/png'})]}));$('out').scrollIntoView({behavior:'smooth',block:'nearest'})},'image/png')};
