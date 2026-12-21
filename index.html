@@ -364,7 +364,7 @@ if('IntersectionObserver' in window&&$('bar')){const seen=new Set();
 /* --- selfie poster maker (loads its frame only when needed) --- */
 function initPoster(){if(posterReady||!CFG.selfiePoster)return;posterReady=true;
 const FRAME="assets/frame.webp";
-const PAGE_URL=location.origin+location.pathname+"#poster";
+const PAGE_URL=location.origin+location.pathname;   // shared links open at the top of the page
 const H={x:280,y:484,w:515,h:358};           // photo hole
 const NAME={x:210,y:988,w:660,h:74,max:58,min:24,col:"#6e0a1e"};
 const MAND={x:278,y:1086,w:524,h:57,max:51,min:24,col:"#8e0f24"};
@@ -432,8 +432,10 @@ if(CFG.selfiePoster){
  if('IntersectionObserver' in window){const pio=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){initPoster();pio.disconnect()}},{rootMargin:'600px 0px'});pio.observe($('poster'))}
  else initPoster();
 }
+/* links from outside (WhatsApp, Facebook, old #poster links) always open at the top */
 const h=location.hash.slice(1);
-if(h)go(h,false);
+if(h==='done'&&localStorage.getItem('ismReg'))showDone(true);
+if(h){history.replaceState(null,'',location.pathname);scrollTo(0,0);addEventListener('load',()=>setTimeout(()=>scrollTo(0,0),0),{once:true})}
 })();
 </script>
 </body>
