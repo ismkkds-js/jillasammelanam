@@ -67,7 +67,7 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .cd-sep{font:800 24px/1 system-ui,sans-serif;color:var(--yellow);padding-top:12px}
 .cd-live{display:block;font:700 17px/1.3 Georgia,serif;letter-spacing:.08em;color:var(--maroon);background:var(--ivory);border-radius:12px;padding:14px 10px}
 .cta{display:grid;gap:10px;width:100%;margin-top:clamp(14px,2.6vh,22px)}
-.cta .btn{width:100%;font-size:17px}
+.cta .btn{width:100%;font-size:clamp(15px,4.4vw,17px);white-space:nowrap;padding:12px 10px}
 .cta .b-yellow{box-shadow:0 8px 20px rgba(0,0,0,.3)}
 
 /* ---------- sections ---------- */
@@ -113,7 +113,7 @@ form .b-maroon{margin-top:18px}
 .pm .card{color:var(--ink);padding:18px 16px;margin-bottom:12px;box-shadow:none}
 .pm .card h3{font-weight:800;font-size:18px;margin:0 0 8px;color:var(--maroon)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.row .btn,.row button{flex:1 1 140px}
+.row .btn,.row button{flex:1 1 130px;font-size:15px;padding:10px 12px;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--maroon);height:32px}
 .count{font-size:13px;color:var(--mut);text-align:end}
 #out{display:none;margin-top:14px}
@@ -143,6 +143,7 @@ footer b{display:block;font:700 15px/1.4 Georgia,serif;letter-spacing:.14em;colo
  .bar{display:none}
  footer{padding-bottom:28px}
 }
+@media (max-width:359px){.cd-t small{letter-spacing:.04em;font-size:9px}.cd-row{gap:3px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -197,7 +198,7 @@ footer b{display:block;font:700 15px/1.4 Georgia,serif;letter-spacing:.14em;colo
    <p class="note" id="regClosed" hidden>Registration is closed.</p>
    <form id="rf" novalidate>
     <label for="rn">പേര്</label><input type="text" id="rn" maxlength="60" autocomplete="name" required>
-    <label for="rp">WhatsApp നമ്പർ</label><input type="tel" id="rp" inputmode="numeric" maxlength="14" placeholder="10 അക്ക നമ്പർ" autocomplete="tel" required>
+    <label for="rp">WhatsApp നമ്പർ</label><input type="tel" id="rp" inputmode="numeric" maxlength="16" placeholder="10 അക്ക നമ്പർ" autocomplete="tel" required>
     <label for="rm">മണ്ഡലം</label><select id="rm"><option value="">തിരഞ്ഞെടുക്കുക</option><option>Feroke</option><option>Koduvally East</option><option>Koduvally West</option><option>Beypore</option><option>Mukkam</option><option>Mankavu</option><option>Elathoor East</option><option>Elathoor West</option><option>City</option><option>Civil</option><option>City South</option><option>Other</option></select>
     <label for="ru">യൂണിറ്റ്</label><input type="text" id="ru" maxlength="60" list="units" autocomplete="off" autocapitalize="words"><datalist id="units"></datalist>
     <label for="rc">നിങ്ങളോടൊപ്പം വരുന്നവർ (എണ്ണം)</label><input type="number" id="rc" min="0" max="20" value="0" inputmode="numeric">
