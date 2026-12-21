@@ -37,7 +37,7 @@ a{color:inherit}
 button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .b-yellow{background:var(--yellow);color:#2a0a10}
 .b-maroon{background:var(--maroon);color:#fff}
-.b-line{background:transparent;color:var(--ivory);border:1.5px solid rgba(247,240,228,.55)}
+.b-line{background:rgba(60,0,16,.82);color:#fff;border:1.5px solid rgba(245,185,0,.75);box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .b-ghost{background:transparent;color:var(--maroon);border:1.5px solid var(--line)}
 .b-wa{background:#1f9d55;color:#fff}.b-fb{background:#1877f2;color:#fff}
 .b-ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff}
@@ -120,6 +120,12 @@ input[type=range]{width:100%;accent-color:var(--maroon);height:32px}
 #out img{width:100%;border-radius:12px;border:3px solid var(--yellow)}
 #out p{font-weight:600;margin:8px 0 0}
 
+.camv{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.camv video{flex:1;width:100%;min-height:0;object-fit:cover;background:#000}.camv video.mir{transform:scaleX(-1)}
+.camctl{display:flex;align-items:center;justify-content:space-around;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:#000}
+.camx{width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff}
+.shut{width:76px;height:76px;min-height:76px;padding:0;border-radius:50%;background:#fff;border:5px solid var(--yellow);box-shadow:0 0 0 3px #fff inset}
+.camerr{position:absolute;left:16px;right:16px;top:35%;text-align:center;color:#fff;font-weight:700;font-size:18px}.camerr button{margin-top:14px}
 footer{background:var(--wall);color:#e9d6c2;text-align:center;padding:26px 18px calc(90px + env(safe-area-inset-bottom));font-size:14px}
 footer b{display:block;font:700 15px/1.4 Georgia,serif;letter-spacing:.14em;color:var(--ivory)}
 
@@ -237,8 +243,9 @@ footer b{display:block;font:700 15px/1.4 Georgia,serif;letter-spacing:.14em;colo
    </div>
    <div>
     <div class="card"><h3>1 · ഫോട്ടോ</h3>
-     <input type="file" id="file" accept="image/*" hidden>
-     <div class="row"><button class="b-maroon" id="pick">ഫോട്ടോ ചേർക്കുക</button><button class="b-ghost" id="reset" disabled>Reset</button></div>
+     <input type="file" id="file" accept="image/*" hidden><input type="file" id="cam" accept="image/*" capture="user" hidden>
+     <div class="row"><button class="b-maroon" id="camBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>ക്യാമറ</button><button class="b-maroon" id="pick"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>ഗാലറി</button></div>
+     <button class="link" id="reset" disabled>Reset</button>
      <label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" disabled>
      <p class="note">ഫോട്ടോ ഈ ഫോണിൽ മാത്രം. എവിടേക്കും അപ്‌ലോഡ് ചെയ്യുന്നില്ല.</p>
     </div>
@@ -266,6 +273,12 @@ footer b{display:block;font:700 15px/1.4 Georgia,serif;letter-spacing:.14em;colo
  <b>ISM KOZHIKODE SOUTH</b>
  Friday, 1 January 2027 · 4:00 PM · Town Hall, Kozhikode
 </footer>
+
+<div class="camv" id="camv" role="dialog" aria-modal="true" aria-label="Camera" hidden>
+ <video id="camVid" playsinline muted autoplay></video>
+ <p class="camerr" id="camErr" hidden>ക്യാമറ ലഭ്യമല്ല.<br><button class="b-yellow" id="camApp" type="button">ക്യാമറ തുറക്കുക</button></p>
+ <div class="camctl"><button class="camx" id="camClose" aria-label="Close" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="shut" id="camShot" aria-label="Take photo" type="button"></button><button class="camx" id="camFlip" aria-label="Switch camera" type="button"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 12.5a2.7 2.7 0 0 1 4.6-1.6M14.5 14a2.7 2.7 0 0 1-4.6 1.6M14 9.6v1.6h-1.6M10 16.4v-1.6h1.6"/></svg></button></div>
+</div>
 
 <div class="bar" id="bar" aria-hidden="true"><a class="btn b-yellow" href="#register" data-go="register" tabindex="-1">രജിസ്റ്റർ ചെയ്യുക</a></div>
 
@@ -354,7 +367,7 @@ const FRAME="assets/frame.webp";
 const PAGE_URL=location.origin+location.pathname+"#poster";
 const H={x:280,y:484,w:515,h:358};           // photo hole
 const NAME={x:210,y:988,w:660,h:74,max:58,min:24,col:"#6e0a1e"};
-const MAND={x:292,y:1095,w:490,h:42,max:34,min:18,col:"#8e0f24"};
+const MAND={x:278,y:1086,w:524,h:57,max:51,min:24,col:"#8e0f24"};
 const FONT='"ISM Mal"';
 const cv=$('cv'),cx=cv.getContext('2d');
 const frame=new Image();let photo=null,sc=1,base=1,ox=0,oy=0;
@@ -371,8 +384,26 @@ function draw(){cx.clearRect(0,0,1080,1515);cx.fillStyle='#fff';cx.fillRect(H.x,
  text($('nm').value.trim(),NAME);text($('md').value.trim(),MAND);ready()}
 function clamp(){if(!photo)return;const w=photo.width*base*sc,h=photo.height*base*sc;const mx=Math.max(0,(w-H.w)/2),my=Math.max(0,(h-H.h)/2);ox=Math.min(mx,Math.max(-mx,ox));oy=Math.min(my,Math.max(-my,oy))}
 function ready(){const ok=!!photo&&$('nm').value.trim().length>0;$('make').disabled=!ok;$('hint').hidden=ok}
+function usePhoto(u){const im=new Image();im.onload=()=>{photo=im;base=Math.max(H.w/im.width,H.h/im.height);sc=1;ox=oy=0;$('zoom').value=1;$('zoom').disabled=false;$('reset').disabled=false;$('out').style.display='none';draw();$('cv').scrollIntoView({behavior:'smooth',block:'center'})};im.src=u}
+const fromFile=e=>{const f=e.target.files[0];if(f)usePhoto(URL.createObjectURL(f));e.target.value=''};
 $('pick').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{photo=im;base=Math.max(H.w/im.width,H.h/im.height);sc=1;ox=oy=0;$('zoom').value=1;$('zoom').disabled=false;$('reset').disabled=false;$('pick').textContent='ഫോട്ടോ മാറ്റുക';draw()};im.src=u};
+$('file').onchange=fromFile;$('cam').onchange=fromFile;
+/* in-page camera: front camera first, switch to back; falls back to the phone's camera app */
+let stream=null,facing='user';const vid=$('camVid');
+const stopCam=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null};
+async function startCam(){stopCam();$('camErr').hidden=true;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}},audio:false});
+  vid.srcObject=stream;vid.classList.toggle('mir',facing==='user');await vid.play().catch(()=>{})}
+ catch(err){$('camErr').hidden=false}}
+const closeCam=()=>{stopCam();$('camv').hidden=true;document.body.style.overflow=''};
+$('camBtn').onclick=()=>{if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('cam').click();return}
+ facing='user';$('camv').hidden=false;document.body.style.overflow='hidden';startCam()};
+$('camFlip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
+$('camClose').onclick=closeCam;
+$('camApp').onclick=()=>{closeCam();$('cam').click()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('camv').hidden)closeCam()});
+$('camShot').onclick=()=>{if(!stream||!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;const g=c.getContext('2d');
+ if(facing==='user'){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(vid,0,0);closeCam();c.toBlob(b=>usePhoto(URL.createObjectURL(b)),'image/jpeg',.92)};
 $('reset').onclick=()=>{sc=1;ox=oy=0;$('zoom').value=1;draw()};
 $('zoom').oninput=e=>{sc=+e.target.value;clamp();draw()};
 ['nm','md'].forEach(i=>$(i).addEventListener('input',()=>{$('nmc').textContent=$('nm').value.length+' / 40';$('out').style.display='none';draw()}));
