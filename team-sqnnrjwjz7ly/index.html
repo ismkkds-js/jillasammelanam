@@ -119,7 +119,7 @@ async function load(){
  try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),20000);const r=await fetch(url,{signal:ac.signal,cache:'no-store'});clearTimeout(to);d=await r.json()}
  catch(e){try{d=await jsonp(url)}catch(e2){d=e2&&e2.message==='notready'?{ok:false}:null}}
  busy=false;$('refresh').disabled=false;$('refresh').textContent='Refresh';
- if(!d){showMsg(last?'Could not refresh just now. Showing the last numbers.':'Could not load the numbers. Check the internet connection and tap Refresh.');return}
+ if(!d){if(!last)$('when').textContent='';showMsg(last?'Could not refresh just now. Showing the last numbers.':'Could not load the numbers. Check the internet connection and tap Refresh.');return}
  if(!d.ok){showMsg('The team link or the Sheet script is not ready. Ask Fath to check the dashboard script.');$('when').textContent='';return}
  showMsg('');last=d;render(d);
 }
