@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Preview widths</title>
+<style>body{margin:0;background:#222;color:#fff;font:13px system-ui}div{display:flex;gap:16px;padding:12px;align-items:flex-start}iframe{border:0;background:#fff;flex:none}p{margin:4px 0}</style>
+<div id="d"></div>
+<script>
+const q=new URLSearchParams(location.search),ws=(q.get('w')||'320,360,390,430').split(',').map(Number),h=+(q.get('h')||740),hash=q.get('hash')||'';
+for(const w of ws){const c=document.createElement('section');c.innerHTML='<p>'+w+' × '+h+'</p>';const f=document.createElement('iframe');f.width=w;f.height=h;f.src='../index.html'+(hash?'#'+hash:'');c.appendChild(f);d.appendChild(c)}
+</script>
