@@ -243,26 +243,25 @@ footer b{display:block;font:700 17px/1.4 "ISM Stencil",Georgia,serif;letter-spac
     <p class="tip">ഫോട്ടോ വലിച്ചു നീക്കി ഫ്രെയിമിൽ ശരിയാക്കാം. Drag the photo to place it, use the slider to zoom.</p>
    </div>
    <div>
-    <div class="card"><h3>1 · ഫോട്ടോ</h3>
+    <div class="card"><h3>1 · Photo</h3>
      <input type="file" id="file" accept="image/*" hidden><input type="file" id="cam" accept="image/*" capture="user" hidden>
-     <div class="row"><button class="b-maroon" id="camBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>ക്യാമറ</button><button class="b-maroon" id="pick"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>ഗാലറി</button></div>
+     <div class="row"><button class="b-maroon" id="camBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Camera</button><button class="b-maroon" id="pick"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Gallery</button></div>
      <button class="link" id="reset" disabled>Reset</button>
      <label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" disabled>
-     <p class="note">ഫോട്ടോ ഈ ഫോണിൽ മാത്രം. എവിടേക്കും അപ്‌ലോഡ് ചെയ്യുന്നില്ല.</p>
+     <p class="note">Your photo stays on this phone. Nothing is uploaded.</p>
     </div>
-    <div class="card"><h3>2 · പേരും മണ്ഡലവും</h3>
-     <label for="nm">പേര്</label><input type="text" id="nm" maxlength="40" placeholder="നിങ്ങളുടെ പേര്" autocomplete="name">
+    <div class="card"><h3>2 · Name and zone</h3>
+     <label for="nm">Name</label><input type="text" id="nm" maxlength="40" placeholder="Your name" autocomplete="name">
      <div class="count" id="nmc">0 / 40</div>
-     <label for="md">മണ്ഡലം</label><input type="text" id="md" maxlength="30" placeholder="മണ്ഡലം">
+     <label for="md">Zone</label><input type="text" id="md" maxlength="30" placeholder="Zone">
     </div>
-    <div class="card"><h3>3 · സേവ് ചെയ്യൂ, ഷെയർ ചെയ്യൂ</h3>
-     <div class="row"><button class="b-maroon" id="make" disabled>പോസ്റ്റർ തയ്യാറാക്കുക</button><button class="b-ghost" id="dl" hidden>ഡൗൺലോഡ്</button><button class="b-ig" id="sh" hidden>ഷെയർ (WhatsApp, Instagram…)</button></div>
-     <p class="note" id="hint">ഫോട്ടോയും പേരും ചേർത്താൽ ബട്ടൺ തെളിയും.</p>
-     <div id="out"><img id="res" alt="Your poster"><p>ചിത്രത്തിൽ അമർത്തിപ്പിടിച്ച് "Save image" / "Download image" തിരഞ്ഞെടുക്കുക. എന്നിട്ട് WhatsApp സ്റ്റാറ്റസിൽ ഇടൂ.</p></div>
+    <div class="card"><h3>3 · Make and save</h3>
+     <div class="row"><button class="b-maroon" id="make" disabled>Make poster</button><button class="b-ghost" id="dl" hidden>Download</button><button class="b-ig" id="sh" hidden>Share poster</button></div>
+     <p class="note" id="hint">Add a photo and your name to make the poster.</p>
+     <div id="out"><img id="res" alt="Your poster"><p>Press and hold the poster and choose "Save image" or "Download image", then post it to your WhatsApp status.</p></div>
     </div>
-    <div class="card"><h3>കൂട്ടുകാരെയും ക്ഷണിക്കൂ</h3>
-     <a class="btn b-wa full" id="wa" href="#" target="_blank" rel="noopener">WhatsApp-ൽ ഷെയർ ചെയ്യുക</a>
-     <p class="note">1 ജനുവരി 2027, വെള്ളി, വൈകിട്ട് 4 മുതൽ · ടൗൺ ഹാൾ, കോഴിക്കോട്</p>
+    <div class="card"><h3>4 · Share</h3>
+     <button class="btn b-ghost full" id="wa" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
     </div>
    </div>
   </div>
@@ -277,7 +276,7 @@ footer b{display:block;font:700 17px/1.4 "ISM Stencil",Georgia,serif;letter-spac
 
 <div class="camv" id="camv" role="dialog" aria-modal="true" aria-label="Camera" hidden>
  <video id="camVid" playsinline muted autoplay></video>
- <p class="camerr" id="camErr" hidden>ക്യാമറ ലഭ്യമല്ല.<br><button class="b-yellow" id="camApp" type="button">ക്യാമറ തുറക്കുക</button></p>
+ <p class="camerr" id="camErr" hidden>Camera not available.<br><button class="b-yellow" id="camApp" type="button">Open camera app</button></p>
  <div class="camctl"><button class="camx" id="camClose" aria-label="Close" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="shut" id="camShot" aria-label="Take photo" type="button"></button><button class="camx" id="camFlip" aria-label="Switch camera" type="button"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 12.5a2.7 2.7 0 0 1 4.6-1.6M14.5 14a2.7 2.7 0 0 1-4.6 1.6M14 9.6v1.6h-1.6M10 16.4v-1.6h1.6"/></svg></button></div>
 </div>
 
@@ -380,7 +379,7 @@ function text(t,b){if(!t)return;const s=fit(t,b,800);cx.fillStyle=b.col;cx.textA
 function draw(){cx.clearRect(0,0,1080,1515);cx.fillStyle='#fff';cx.fillRect(H.x,H.y,H.w,H.h);
  if(photo){const w=photo.width*base*sc,h=photo.height*base*sc;cx.save();cx.beginPath();cx.rect(H.x-4,H.y-4,H.w+8,H.h+8);cx.clip();
   cx.drawImage(photo,H.x+H.w/2-w/2+ox,H.y+H.h/2-h/2+oy,w,h);cx.restore()}
- else{cx.fillStyle='#8a9a9e';cx.font=`600 34px ${FONT}`;cx.textAlign='center';cx.fillText('ഫോട്ടോ ഇവിടെ',H.x+H.w/2,H.y+H.h/2)}
+ else{cx.fillStyle='#8a9a9e';cx.font=`600 34px ${FONT}`;cx.textAlign='center';cx.fillText('Your photo',H.x+H.w/2,H.y+H.h/2)}
  if(frame.complete&&frame.naturalWidth)cx.drawImage(frame,0,0,1080,1515);
  text($('nm').value.trim(),NAME);text($('md').value.trim(),MAND);ready()}
 function clamp(){if(!photo)return;const w=photo.width*base*sc,h=photo.height*base*sc;const mx=Math.max(0,(w-H.w)/2),my=Math.max(0,(h-H.h)/2);ox=Math.min(mx,Math.max(-mx,ox));oy=Math.min(my,Math.max(-my,oy))}
@@ -432,7 +431,7 @@ $('make').onclick=()=>{draw();cv.toBlob(b=>{blob=b;$('res').src=URL.createObject
 const fn=()=>'ISM-Jilla-Sammelanam-'+($('nm').value.trim().replace(/[^\w\u0D00-\u0D7F]+/g,'-')||'poster')+'.png';
 $('dl').onclick=()=>{if(!blob)return;const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=fn();document.body.appendChild(l);l.click();l.remove()};
 $('sh').onclick=async()=>{if(!blob)return;const f=new File([blob],fn(),{type:'image/png'});try{await navigator.share({files:[f],text:msg})}catch(e){}};
-$('wa').href='https://wa.me/?text='+encodeURIComponent(msg);
+$('wa').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'ISM ജില്ലാ സമ്മേളനം',text:msg})}catch(e){}}else{location.href='https://wa.me/?text='+encodeURIComponent(msg)}};
 Promise.all([document.fonts.load(`800 40px ${FONT}`,'പേര്'),document.fonts.load(`600 34px ${FONT}`,'ഫോട്ടോ')]).then(draw);
 window.__draw=draw;
 draw();
