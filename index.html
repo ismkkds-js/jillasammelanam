@@ -110,11 +110,11 @@ form .b-maroon{margin-top:18px}
 /* poster maker */
 .pm{background:var(--maroon);color:var(--ivory)}
 .pm h2{color:#fff}.pm .kicker{color:var(--yellow)}
-.pm-grid{display:grid;gap:18px}
+.pm-grid{display:grid;gap:12px}
 .prev canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.4);display:block;background:#7a0d20}
 .tip{font-size:14px;color:#f1dcc9;margin:10px 2px 0}
-.pm .card{color:var(--ink);padding:18px 16px;margin-bottom:12px;box-shadow:none}
-.pm .card h3{font-weight:800;font-size:18px;margin:0 0 8px;color:var(--maroon)}
+.pm .card{color:var(--ink);padding:13px 14px;margin-bottom:8px;box-shadow:none}
+.pm .card h3{font-weight:800;font-size:18px;margin:0 0 6px;color:var(--maroon)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row .btn,.row button{flex:1 1 130px;font-size:15px;padding:10px 12px;white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--maroon);height:32px}
@@ -250,12 +250,13 @@ footer b{display:block;font:700 17px/1.4 "ISM Stencil",Georgia,serif;letter-spac
      <label for="md">Zone</label><input type="text" id="md" maxlength="30" placeholder="Zone">
     </div>
     <div class="card"><h3>3 · Make and save</h3>
-     <div class="row"><button class="b-maroon" id="make" disabled>Make poster</button><button class="b-ghost" id="dl" hidden>Download</button><button class="b-ig" id="sh" hidden>Share poster</button></div>
+     <div class="row"><button class="b-maroon" id="make" disabled>Make poster</button><button class="b-ghost" id="dl" hidden>Download</button></div>
      <p class="note" id="hint">Add a photo and your name to make the poster.</p>
      <div id="out"><img id="res" alt="Your poster"><p>Press and hold the poster and choose "Save image" or "Download image", then post it to your WhatsApp status.</p></div>
     </div>
     <div class="card"><h3>4 · Share</h3>
-     <button class="btn b-ghost full" id="wa" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+     <button class="btn b-ghost full" id="wa" type="button" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+     <p class="note" id="waHint">Make the poster first to share it.</p>
     </div>
    </div>
   </div>
@@ -374,8 +375,10 @@ function draw(){cx.clearRect(0,0,1080,1515);cx.fillStyle='#fff';cx.fillRect(H.x,
  if(frame.complete&&frame.naturalWidth)cx.drawImage(frame,0,0,1080,1515);
  text($('nm').value.trim(),NAME);text($('md').value.trim(),MAND);ready()}
 function clamp(){if(!photo)return;const w=photo.width*base*sc,h=photo.height*base*sc;const mx=Math.max(0,(w-H.w)/2),my=Math.max(0,(h-H.h)/2);ox=Math.min(mx,Math.max(-mx,ox));oy=Math.min(my,Math.max(-my,oy))}
+let blob=null;
+function stale(){if(!blob&&$('wa').disabled)return;blob=null;$('out').style.display='none';$('dl').hidden=true;$('wa').disabled=true;$('waHint').hidden=false}
 function ready(){const ok=!!photo&&$('nm').value.trim().length>0;$('make').disabled=!ok;$('hint').hidden=ok}
-function usePhoto(u){const im=new Image();im.onload=()=>{photo=im;base=Math.max(H.w/im.width,H.h/im.height);sc=1;ox=oy=0;$('zoom').value=1;$('zoom').disabled=false;$('reset').disabled=false;$('out').style.display='none';draw();$('cv').scrollIntoView({behavior:'smooth',block:'center'})};im.src=u}
+function usePhoto(u){const im=new Image();im.onload=()=>{photo=im;base=Math.max(H.w/im.width,H.h/im.height);sc=1;ox=oy=0;$('zoom').value=1;$('zoom').disabled=false;$('reset').disabled=false;stale();draw();$('cv').scrollIntoView({behavior:'smooth',block:'center'})};im.src=u}
 const fromFile=e=>{const f=e.target.files[0];if(f)usePhoto(URL.createObjectURL(f));e.target.value=''};
 $('pick').onclick=()=>$('file').click();
 $('file').onchange=fromFile;$('cam').onchange=fromFile;
@@ -395,9 +398,9 @@ $('camApp').onclick=()=>{closeCam();$('cam').click()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('camv').hidden)closeCam()});
 $('camShot').onclick=()=>{if(!stream||!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;const g=c.getContext('2d');
  if(facing==='user'){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(vid,0,0);closeCam();c.toBlob(b=>usePhoto(URL.createObjectURL(b)),'image/jpeg',.92)};
-$('reset').onclick=()=>{sc=1;ox=oy=0;$('zoom').value=1;draw()};
-$('zoom').oninput=e=>{sc=+e.target.value;clamp();draw()};
-['nm','md'].forEach(i=>$(i).addEventListener('input',()=>{$('nmc').textContent=$('nm').value.length+' / 40';$('out').style.display='none';draw()}));
+$('reset').onclick=()=>{sc=1;ox=oy=0;$('zoom').value=1;stale();draw()};
+$('zoom').oninput=e=>{sc=+e.target.value;clamp();stale();draw()};
+['nm','md'].forEach(i=>$(i).addEventListener('input',()=>{$('nmc').textContent=$('nm').value.length+' / 40';stale();draw()}));
 /* drag and pinch work only inside the photo window; touches on the rest of the frame scroll the page */
 const inHole=(x,y)=>{const r=cv.getBoundingClientRect(),k=1080/r.width,px=(x-r.left)*k,py=(y-r.top)*k;return px>=H.x&&px<=H.x+H.w&&py>=H.y&&py<=H.y+H.h};
 let g=null;
@@ -406,7 +409,7 @@ function gStart(t){g={x:t[0].clientX,y:t[0].clientY,ox,oy,sc,d:t.length>1?pinchD
 function gMove(t){const k=1080/cv.clientWidth;
  if(t.length>1&&g.d){sc=Math.min(4,Math.max(1,g.sc*pinchDist(t)/g.d));$('zoom').value=sc}
  else{ox=g.ox+(t[0].clientX-g.x)*k;oy=g.oy+(t[0].clientY-g.y)*k}
- clamp();draw()}
+ clamp();stale();draw()}
 cv.addEventListener('touchstart',e=>{if(!photo)return;const t=[...e.touches];
  if(!g&&!inHole(t[0].clientX,t[0].clientY))return;e.preventDefault();gStart(t)},{passive:false});
 cv.addEventListener('touchmove',e=>{if(!g)return;e.preventDefault();gMove([...e.touches])},{passive:false});
@@ -415,16 +418,18 @@ cv.addEventListener('touchend',tEnd);cv.addEventListener('touchcancel',tEnd);
 cv.addEventListener('mousedown',e=>{if(!photo||!inHole(e.clientX,e.clientY))return;e.preventDefault();gStart([e]);
  const mv=ev=>gMove([ev]),upm=()=>{g=null;removeEventListener('mousemove',mv);removeEventListener('mouseup',upm)};addEventListener('mousemove',mv);addEventListener('mouseup',upm)});
 cv.addEventListener('mousemove',e=>{cv.style.cursor=photo&&inHole(e.clientX,e.clientY)?(g?'grabbing':'grab'):'default'});
-cv.addEventListener('wheel',e=>{if(!photo||!inHole(e.clientX,e.clientY))return;e.preventDefault();sc=Math.min(4,Math.max(1,sc*(e.deltaY<0?1.06:0.94)));$('zoom').value=sc;clamp();draw()},{passive:false});
-let blob=null;
+cv.addEventListener('wheel',e=>{if(!photo||!inHole(e.clientX,e.clientY))return;e.preventDefault();sc=Math.min(4,Math.max(1,sc*(e.deltaY<0?1.06:0.94)));$('zoom').value=sc;clamp();stale();draw()},{passive:false});
+
 const msg='ഞാനും പങ്കെടുക്കുന്നു! ISM കോഴിക്കോട് സൗത്ത് ജില്ലാ സമ്മേളനം, 1 ജനുവരി 2027, വെള്ളി, വൈകിട്ട് 4 മുതൽ, ടൗൺ ഹാൾ, കോഴിക്കോട്. നിങ്ങളുടെ പോസ്റ്റർ ഇവിടെ തയ്യാറാക്കൂ: '+PAGE_URL;
-$('make').onclick=()=>{draw();cv.toBlob(b=>{blob=b;$('res').src=URL.createObjectURL(b);$('out').style.display='block';$('dl').hidden=false;$('sh').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([b],'p.png',{type:'image/png'})]}));$('out').scrollIntoView({behavior:'smooth',block:'nearest'})},'image/png')};
+$('make').onclick=()=>{draw();cv.toBlob(b=>{blob=b;$('res').src=URL.createObjectURL(b);$('out').style.display='block';$('dl').hidden=false;$('wa').disabled=false;$('waHint').hidden=true;$('out').scrollIntoView({behavior:'smooth',block:'nearest'})},'image/png')};
 const fn=()=>'ISM-Jilla-Sammelanam-'+($('nm').value.trim().replace(/[^\w\u0D00-\u0D7F]+/g,'-')||'poster')+'.png';
 $('dl').onclick=()=>{if(!blob)return;const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=fn();document.body.appendChild(l);l.click();l.remove()};
-$('sh').onclick=async()=>{if(!blob)return;const f=new File([blob],fn(),{type:'image/png'});try{await navigator.share({files:[f],text:msg})}catch(e){}};
-$('wa').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'ISM ജില്ലാ സമ്മേളനം',text:msg})}catch(e){}}else{location.href='https://wa.me/?text='+encodeURIComponent(msg)}};
+
+$('wa').onclick=async()=>{if(!blob)return;const f=new File([blob],fn(),{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:msg})}catch(e){}return}
+ if(navigator.share){try{await navigator.share({title:'ISM ജില്ലാ സമ്മേളനം',text:msg})}catch(e){}}else{location.href='https://wa.me/?text='+encodeURIComponent(msg)}};
 Promise.all([document.fonts.load(`800 40px ${FONT}`,'പേര്'),document.fonts.load(`600 34px ${FONT}`,'ഫോട്ടോ')]).then(draw);
-window.__draw=draw;
+window.__draw=()=>{stale();draw()};
 draw();
 }
 /* start the poster maker when its section comes near, or straight away from a #poster link */
