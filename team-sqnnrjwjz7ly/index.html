@@ -109,7 +109,7 @@ footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color
  <h2>Zones <span style="text-transform:none;letter-spacing:0;font-weight:400">· tap a zone for units</span></h2>
  <div id="zones"></div>
 </main>
-<div class="wrap sharebox" id="sharebox" hidden><div class="sharebtns"><button class="sharebtn" id="shareU" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share with units</button><button class="sharebtn alt" id="shareZ" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share zones only</button></div><div class="sharenote" id="sharenote">Counts only, no names. Pick the Jilla team WhatsApp group.</div></div>
+<div class="wrap sharebox" id="sharebox" hidden><div class="sharebtns"><button class="sharebtn" id="shareU" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share with units</button><button class="sharebtn alt" id="shareZ" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share zones only</button></div><div class="sharenote" id="sharenote">Counts only, no names. A long list comes as a few pages, shared together. Pick the Jilla team WhatsApp group.</div></div>
 <footer><b>ISM KOZHIKODE SOUTH</b>Updates every minute. Please don't share this link outside the Jilla team.</footer>
 <script>
 (function(){
@@ -175,60 +175,91 @@ async function fontsReady(){try{await Promise.all(['800 40px "Dash Mal"','700 40
 function fit(ctx,t,w){if(ctx.measureText(t).width<=w)return t;while(t.length>1&&ctx.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
 function stamp(iso){const d=iso?new Date(iso):new Date();return d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}
 function zonesFor(d){return d.zones.filter(z=>z.zone!==''||z.regs>0).sort((a,b)=>(b.people-a.people)||(b.regs-a.regs)||(ORDER.indexOf(a.zone)-ORDER.indexOf(b.zone)))}
-async function drawShot(d,wu){
+const sortU=us=>us.slice().sort((a,b)=>(a.unit===''?1:0)-(b.unit===''?1:0)||(b.people-a.people)||(b.regs-a.regs)||a.unit.localeCompare(b.unit));
+// Pages are 1080 x 1920 at most, so WhatsApp keeps the text sharp; a long list becomes several pages shared together.
+async function drawPages(d,wu){
  await fontsReady();
- const W=1080,P=56,S='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',M='"Dash Mal",'+S,S2=S.replace(',sans-serif',',"Dash Mal",sans-serif');
- const zs=zonesFor(d);
- // measure height
- let h=430+190+40;
- zs.forEach(z=>{h+=86;if(wu){h+=z.units.length*58;if(z.notYet&&z.notYet.length)h+=46}h+=wu?24:14});
- h+=wu?120:150;
- const c=document.createElement('canvas');c.width=W;c.height=h;const x=c.getContext('2d');
- x.fillStyle='#F7F0E4';x.fillRect(0,0,W,h);
- // header
- x.fillStyle='#4D0114';x.fillRect(0,0,W,400);x.fillStyle='#F5B900';x.fillRect(0,400,W,10);
- x.textBaseline='alphabetic';
- x.fillStyle='#fff';x.font='700 76px "ISM Stencil",Georgia,serif';x.fillText('ISM',P,128);
- const iw=x.measureText('ISM').width;x.fillStyle='#F5B900';x.fillRect(P+iw+26,66,5,70);
- x.fillStyle='#F7F0E4';x.font='800 42px '+M;x.fillText('കോഴിക്കോട് സൗത്ത്',P+iw+58,118);
- x.fillStyle='#fff';x.font='800 70px '+M;x.fillText('ജില്ലാ സമ്മേളനം',P,236);
- x.fillStyle='rgba(247,240,228,.88)';x.font='500 32px '+S;x.fillText('1 Jan 2027 · Town Hall, Kozhikode',P,292);
- x.fillStyle='#F5B900';x.font='700 30px '+S;x.fillText((wu?'Registrations by unit · ':'Registrations by zone · ')+stamp(d.at),P,352);
- // stats
- let y=450;const bw=(W-2*P-2*24)/3;
- [[d.total.regs,'Registrations','#650D24'],[d.total.people,'People coming','#650D24'],[(d.total.today?'+':'')+n(d.total.today),'New today','#1f7a45']].forEach((s,i)=>{
-  const bx=P+i*(bw+24);x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(bx,y,bw,170,22);x.fill();x.stroke();
-  x.textAlign='center';x.fillStyle=s[2];x.font='800 68px '+S;x.fillText(typeof s[0]==='number'?n(s[0]):s[0],bx+bw/2,y+92);
-  x.fillStyle='#6b5a5a';x.font='500 28px '+S;x.fillText(s[1],bx+bw/2,y+140);x.textAlign='left'});
- y+=170+60;
- const cR=W-P-24,cM=W-P-200;
- x.fillStyle='#6b5a5a';x.font='700 24px '+S;x.fillText(wu?'ZONE / UNIT':'ZONE',P,y);x.textAlign='right';x.fillText('REG.',cM,y);x.fillText('PEOPLE',cR,y);x.textAlign='left';y+=20;
+ const W=1080,H=1920,P=56,FOOT=104,S='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',M='"Dash Mal",'+S,S2=S.replace(',sans-serif',',"Dash Mal",sans-serif');
+ const ZH=wu?86:66,UR=58,NY=46,GAP=wu?22:10,FIRST=700,NEXT=262;
+ const zs=zonesFor(d),pages=[];let cur=null,y=0;
+ const newPage=()=>{if(cur)cur.end=y;cur={chunks:[]};pages.push(cur);y=pages.length===1?FIRST:NEXT};
+ newPage();
  zs.forEach(z=>{
-  const top=y,hz=86+(wu?z.units.length*58+(z.notYet&&z.notYet.length?46:0):0);
-  x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(P,top,W-2*P,hz,20);x.fill();x.stroke();
-  x.fillStyle=z.regs?'#650D24':'#8a7a7a';x.font='800 36px '+S;x.fillText(fit(x,z.zone||'Zone not given',cM-P-140),P+24,top+56);
-  x.fillStyle=z.regs?'#201B1B':'#8a7a7a';x.font='800 38px '+S;x.textAlign='right';x.fillText(n(z.regs),cM,top+56);x.fillText(n(z.people),cR,top+56);x.textAlign='left';
-  let uy=top+86;
-  if(wu)z.units.slice().sort((a,b)=>(a.unit===''?1:0)-(b.unit===''?1:0)||(b.people-a.people)||(b.regs-a.regs)||a.unit.localeCompare(b.unit)).forEach(u=>{
-   x.strokeStyle='#efe4d3';x.lineWidth=2;x.beginPath();x.moveTo(P+24,uy);x.lineTo(W-P-24,uy);x.stroke();
-   x.fillStyle=u.unit?'#201B1B':'#6b5a5a';x.font=(u.unit?'500 ':'italic 500 ')+'30px '+S2;x.fillText(fit(x,u.unit||'Unit not given',cM-P-150),P+48,uy+40);
-   x.font='600 30px '+S;x.fillStyle='#201B1B';x.textAlign='right';x.fillText(n(u.regs),cM,uy+40);x.fillText(n(u.people),cR,uy+40);x.textAlign='left';uy+=58});
-  if(wu&&z.notYet&&z.notYet.length){x.fillStyle='#8a7a7a';x.font='500 26px '+S;x.fillText(z.notYet.length+' unit'+(z.notYet.length>1?'s':'')+' yet to register',P+48,uy+32)}
-  y=top+hz+(wu?24:14)});
- x.fillStyle='#650D24';x.font='700 30px "ISM Stencil",Georgia,serif';x.textAlign='center';x.fillText('ISM KOZHIKODE SOUTH',W/2,h-60);
- x.fillStyle='#6b5a5a';x.font='500 22px '+S;x.fillText('Counts only · '+stamp(d.at),W/2,h-26);x.textAlign='left';
- return await new Promise(r=>c.toBlob(r,'image/png'));
+  const us=wu?sortU(z.units):[],ny=!!(wu&&z.notYet&&z.notYet.length);let i=0,contd=false,guard=0;
+  while(guard++<500){
+   const r=H-FOOT-y-ZH-GAP,left=us.length-i;
+   if(r<0){newPage();continue}
+   let k=Math.min(left,Math.floor(r/UR));
+   if(left>0&&k===0){newPage();continue}
+   let done=i+k===us.length,showNy=done&&ny&&r-k*UR>=NY;
+   if(done&&ny&&!showNy){if(k>1){k--;done=false}else{newPage();continue}}
+   cur.chunks.push({z,rows:us.slice(i,i+k),ny:showNy,contd,top:y});
+   y+=ZH+k*UR+(showNy?NY:0)+GAP;i+=k;contd=true;
+   if(done&&(!ny||showNy))break;
+   newPage();
+  }
+ });
+ cur.end=y;
+ const N=pages.length,out=[];
+ for(let pi=0;pi<N;pi++){
+  const pg=pages[pi],h=pi===N-1?Math.min(H,pg.end-GAP+FOOT+20):H;
+  const c=document.createElement('canvas');c.width=W;c.height=h;const x=c.getContext('2d');
+  x.fillStyle='#F7F0E4';x.fillRect(0,0,W,h);x.textBaseline='alphabetic';
+  const label=(wu?'Registrations by unit':'Registrations by zone')+' · '+stamp(d.at);
+  if(pi===0){
+   x.fillStyle='#4D0114';x.fillRect(0,0,W,400);x.fillStyle='#F5B900';x.fillRect(0,400,W,10);
+   x.fillStyle='#fff';x.font='700 76px "ISM Stencil",Georgia,serif';x.fillText('ISM',P,128);
+   const iw=x.measureText('ISM').width;x.fillStyle='#F5B900';x.fillRect(P+iw+26,66,5,70);
+   x.fillStyle='#F7F0E4';x.font='800 42px '+M;x.fillText('കോഴിക്കോട് സൗത്ത്',P+iw+58,118);
+   x.fillStyle='#fff';x.font='800 70px '+M;x.fillText('ജില്ലാ സമ്മേളനം',P,236);
+   x.fillStyle='rgba(247,240,228,.88)';x.font='500 32px '+S;x.fillText('1 Jan 2027 · Town Hall, Kozhikode',P,292);
+   x.fillStyle='#F5B900';x.font='700 30px '+S;x.fillText(label,P,352);
+   const sy=450,bw=(W-2*P-2*24)/3;
+   [[n(d.total.regs),'Registrations','#650D24'],[n(d.total.people),'People coming','#650D24'],[(d.total.today?'+':'')+n(d.total.today),'New today','#1f7a45']].forEach((s,i)=>{
+    const bx=P+i*(bw+24);x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(bx,sy,bw,170,22);x.fill();x.stroke();
+    x.textAlign='center';x.fillStyle=s[2];x.font='800 68px '+S;x.fillText(s[0],bx+bw/2,sy+92);
+    x.fillStyle='#6b5a5a';x.font='500 28px '+S;x.fillText(s[1],bx+bw/2,sy+140);x.textAlign='left'});
+  }else{
+   x.fillStyle='#4D0114';x.fillRect(0,0,W,176);x.fillStyle='#F5B900';x.fillRect(0,176,W,8);
+   x.fillStyle='#fff';x.font='700 56px "ISM Stencil",Georgia,serif';x.fillText('ISM',P,86);
+   const iw=x.measureText('ISM').width;x.fillStyle='#F5B900';x.fillRect(P+iw+22,40,4,54);
+   x.fillStyle='#F7F0E4';x.font='800 34px '+M;x.fillText('ജില്ലാ സമ്മേളനം',P+iw+48,80);
+   x.fillStyle='#F5B900';x.font='700 28px '+S;x.fillText(label,P,140);
+   x.textAlign='right';x.fillStyle='#fff';x.font='700 28px '+S;x.fillText('Page '+(pi+1)+' of '+N,W-P,86);x.textAlign='left';
+  }
+  const cR=W-P-24,cM=W-P-200,hy=(pi===0?FIRST:NEXT)-20;
+  x.fillStyle='#6b5a5a';x.font='700 24px '+S;x.fillText(wu?'ZONE / UNIT':'ZONE',P,hy);x.textAlign='right';x.fillText('REG.',cM,hy);x.fillText('PEOPLE',cR,hy);x.textAlign='left';
+  pg.chunks.forEach(ch=>{
+   const z=ch.z,top=ch.top,hz=ZH+ch.rows.length*UR+(ch.ny?NY:0),ty=top+(wu?56:45);
+   x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(P,top,W-2*P,hz,20);x.fill();x.stroke();
+   x.fillStyle=z.regs?'#650D24':'#8a7a7a';x.font='800 36px '+S;const zn=fit(x,z.zone||'Zone not given',cM-P-(ch.contd?300:140));x.fillText(zn,P+24,ty);
+   if(ch.contd){const zw=x.measureText(zn).width;x.fillStyle='#8a7a7a';x.font='500 26px '+S;x.fillText('(continued)',P+36+zw,ty)}
+   x.fillStyle=z.regs?'#201B1B':'#8a7a7a';x.font='800 38px '+S;x.textAlign='right';x.fillText(n(z.regs),cM,ty);x.fillText(n(z.people),cR,ty);x.textAlign='left';
+   let uy=top+ZH;
+   ch.rows.forEach(u=>{
+    x.strokeStyle='#efe4d3';x.lineWidth=2;x.beginPath();x.moveTo(P+24,uy);x.lineTo(W-P-24,uy);x.stroke();
+    x.fillStyle=u.unit?'#201B1B':'#6b5a5a';x.font=(u.unit?'500 ':'italic 500 ')+'31px '+S2;x.fillText(fit(x,u.unit||'Unit not given',cM-P-150),P+48,uy+40);
+    x.font='600 31px '+S;x.fillStyle='#201B1B';x.textAlign='right';x.fillText(n(u.regs),cM,uy+40);x.fillText(n(u.people),cR,uy+40);x.textAlign='left';uy+=UR});
+   if(ch.ny){x.fillStyle='#8a7a7a';x.font='500 26px '+S;x.fillText(z.notYet.length+' unit'+(z.notYet.length>1?'s':'')+' yet to register',P+48,uy+32)}
+  });
+  x.fillStyle='#650D24';x.font='700 30px "ISM Stencil",Georgia,serif';x.textAlign='center';x.fillText('ISM KOZHIKODE SOUTH',W/2,h-56);
+  x.fillStyle='#6b5a5a';x.font='500 22px '+S;x.fillText('Counts only · '+stamp(d.at)+(N>1?' · page '+(pi+1)+' of '+N:''),W/2,h-22);x.textAlign='left';
+  out.push(await new Promise(r=>c.toBlob(r,'image/png')));
+ }
+ return out;
 }
 async function prepShot(d){try{const t=new Date(d.at||Date.now());const ist=new Date(t.getTime()+330*60000).toISOString();const tag=ist.slice(0,10)+'-'+ist.slice(11,16).replace(':','');
- for(const k of ['u','z']){const b=await drawShot(d,k==='u');if(!b||last!==d)return;shots[k]=new File([b],'ISM-registrations-'+(k==='u'?'units':'zones')+'-'+tag+'.png',{type:'image/png'})}shotFor=d}catch(e){shots.u=shots.z=null}}
+ for(const k of ['u','z']){const bs=await drawPages(d,k==='u');if(last!==d||!bs.length||bs.some(b=>!b))return;
+  shots[k]=bs.map((b,i)=>new File([b],'ISM-registrations-'+(k==='u'?'units':'zones')+'-'+tag+(bs.length>1?'-p'+(i+1):'')+'.png',{type:'image/png'}))}
+ shotFor=d}catch(e){shots.u=shots.z=null}}
 async function doShare(k){
  const note=$('sharenote'),btn=$(k==='u'?'shareU':'shareZ');
  if(!shots[k]||shotFor!==last){btn.disabled=true;await prepShot(last);btn.disabled=false}
- const f=shots[k];if(!f){note.textContent='Could not make the image just now. Please try again.';return}
- try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'ISM Jilla Sammelanam registrations'});return}}
+ const fs=shots[k];if(!fs||!fs.length){note.textContent='Could not make the image just now. Please try again.';return}
+ try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,title:'ISM Jilla Sammelanam registrations'});return}}
  catch(e){if(e&&e.name==='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
- note.textContent='Image saved. Send it to the Jilla team WhatsApp group from your gallery or downloads.'}
+ fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},i*700));
+ note.textContent=(fs.length>1?fs.length+' images saved':'Image saved')+'. Send '+(fs.length>1?'them':'it')+' to the Jilla team WhatsApp group from your gallery or downloads.'}
 $('shareU').addEventListener('click',()=>doShare('u'));
 $('shareZ').addEventListener('click',()=>doShare('z'));
 window.__render=render;
