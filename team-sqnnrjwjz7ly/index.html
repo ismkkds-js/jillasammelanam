@@ -82,7 +82,10 @@ tr.names td{border-top:0;padding:0 0 8px 15px;text-align:left}
 .sharebtn{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--yellow);color:#2a0a10;font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 16px rgba(101,13,36,.18)}
 .sharebtns{display:grid;gap:10px}
 .sharebtn.alt{background:var(--maroon);color:#fff}
-.sharebtn svg{width:22px;height:22px}
+.sharebtn svg{width:22px;height:22px;flex:none}
+.sharebtn .lbl{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.sharebtn small{font-size:14px;font-weight:700;opacity:.85}
+.sharebtn{text-align:center;line-height:1.25;padding:10px 14px}
 .sharebtn[disabled]{opacity:.6}
 .sharenote{font-size:12px;color:var(--mut);margin-top:6px}
 footer{padding:22px 0 calc(26px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--mut)}
@@ -109,7 +112,7 @@ footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color
  <h2>Zones <span style="text-transform:none;letter-spacing:0;font-weight:400">· tap a zone for units</span></h2>
  <div id="zones"></div>
 </main>
-<div class="wrap sharebox" id="sharebox" hidden><div class="sharebtns"><button class="sharebtn" id="shareU" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share with units</button><button class="sharebtn alt" id="shareZ" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share zones only</button></div><div class="sharenote" id="sharenote">Counts only, no names. A long list comes as a few pages, shared together. Pick the Jilla team WhatsApp group.</div></div>
+<div class="wrap sharebox" id="sharebox" hidden><div class="sharebtns"><button class="sharebtn" id="shareZ" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="lbl">Share to Team <small>(zone count only)</small></span></button><button class="sharebtn alt" id="shareU" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="lbl">Share to Team <small>(zone count+unit list)</small></span></button></div><div class="sharenote" id="sharenote">Counts only, no names. A long list comes as a few pages, shared together. Pick the Jilla team WhatsApp group.</div></div>
 <footer><b>ISM KOZHIKODE SOUTH</b>Updates every minute. Please don't share this link outside the Jilla team.</footer>
 <script>
 (function(){
