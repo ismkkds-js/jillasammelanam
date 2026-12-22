@@ -132,6 +132,8 @@ const FEED='https://script.google.com/macros/s/AKfycbx4LzxxNgD9kBsoS2mOubmNudIMw
 const TARGETS={'Mukkam':50,'Koduvally East':40,'Koduvally West':40,'Elathoor East':50,'Elathoor West':25,'Civil':30,'City':30,'City South':75,'Beypore':100,'Feroke':50,'Pallikkandy':10};
 const TT=Object.values(TARGETS).reduce((a,b)=>a+b,0);
 const pct=(v,t)=>t?Math.round(v/t*100):0;
+const zrank=z=>z===''?2:z==='Other'?1:0;
+const byName=(a,b)=>(zrank(a.zone)-zrank(b.zone))||a.zone.localeCompare(b.zone);
 const ORDER=['Feroke','Koduvally East','Koduvally West','Beypore','Mukkam','Elathoor East','Elathoor West','City','Civil','City South','Pallikkandy','Other',''];
 const key=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();
 const $=id=>document.getElementById(id);
@@ -166,7 +168,7 @@ function render(d){
  $('tRegs').textContent=n(d.total.regs);$('tPeople').textContent=n(d.total.people);$('tToday').textContent=(d.total.today?'+':'')+n(d.total.today);
  $('when').textContent=(d.lastEntry?'Last registration '+fmt(d.lastEntry)+' · ':'')+'Checked '+fmt(d.at);
  const gp=pct(d.total.people,TT);$('gT').textContent=n(TT);$('gTxt').textContent=n(d.total.people)+' so far · '+gp+'%';$('gBar').style.width=Math.min(100,gp)+'%';$('gBar').classList.toggle('done',gp>=100);$('goal').hidden=false;
- const zs=d.zones.filter(z=>z.zone!==''||z.regs>0).sort((a,b)=>(b.people-a.people)||(b.regs-a.regs)||(ORDER.indexOf(a.zone)-ORDER.indexOf(b.zone)));
+ const zs=d.zones.filter(z=>z.zone!==''||z.regs>0).sort(byName);
  $('zones').innerHTML=zs.map(z=>{
   const id='z'+ORDER.indexOf(z.zone);const isOpen=open.has(z.zone);
   const units=z.units.slice().sort((a,b)=>(a.unit===''?1:0)-(b.unit===''?1:0)||(b.people-a.people)||(b.regs-a.regs)||a.unit.localeCompare(b.unit));
@@ -192,7 +194,7 @@ const shots={u:null,z:null};let shotFor=null;
 async function fontsReady(){try{await Promise.all(['800 40px "Dash Mal"','700 40px "ISM Stencil"'].map(f=>document.fonts.load(f,'ജില്ലാ ISM')));await document.fonts.ready}catch(e){}}
 function fit(ctx,t,w){if(ctx.measureText(t).width<=w)return t;while(t.length>1&&ctx.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
 function stamp(iso){const d=iso?new Date(iso):new Date();return d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}
-function zonesFor(d){return d.zones.filter(z=>z.zone!==''||z.regs>0).sort((a,b)=>(b.people-a.people)||(b.regs-a.regs)||(ORDER.indexOf(a.zone)-ORDER.indexOf(b.zone)))}
+function zonesFor(d){return d.zones.filter(z=>z.zone!==''||z.regs>0).sort(byName)}
 const sortU=us=>us.slice().sort((a,b)=>(a.unit===''?1:0)-(b.unit===''?1:0)||(b.people-a.people)||(b.regs-a.regs)||a.unit.localeCompare(b.unit));
 // Pages are 1080 x 1920 at most, so WhatsApp keeps the text sharp; a long list becomes several pages shared together.
 function bar(x,bx,by,bw,bh,q){x.fillStyle='#efe4d3';x.beginPath();x.roundRect(bx,by,bw,bh,bh/2);x.fill();if(q>0){x.fillStyle=q>=100?'#1f7a45':'#7a0d2a';x.beginPath();x.roundRect(bx,by,Math.max(bh,bw*Math.min(100,q)/100),bh,bh/2);x.fill()}}
