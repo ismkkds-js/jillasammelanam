@@ -69,6 +69,15 @@ td.u-none{color:var(--mut);font-style:italic}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chip{background:#fff;border:1px dashed #d9c7ad;border-radius:99px;padding:2px 10px;font-size:13px;color:#7a6767}
 .nounits{font-size:13px;color:var(--mut);padding:6px 0}
+tr.u{cursor:pointer;-webkit-tap-highlight-color:transparent}
+tr.u td:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);margin:0 8px 2px 0;transition:transform .2s}
+tr.u.on td:first-child::before{transform:rotate(45deg)}
+tr.names td{border-top:0;padding:0 0 8px 15px;text-align:left}
+.nl{list-style:none;margin:0;padding:6px 10px;background:#fff;border:1px solid #eee2cf;border-radius:10px;font-size:14px;columns:1}
+.nl li{padding:3px 0;border-bottom:1px solid #f4ecdf}
+.nl li:last-child{border-bottom:0}
+.nl .x{color:var(--green);font-weight:700}
+.hint{font-size:12px;color:var(--mut);margin:2px 0 6px}
 footer{padding:22px 0 calc(26px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--mut)}
 footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color:var(--maroon);display:block}
 </style>
@@ -93,7 +102,7 @@ footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color
  <h2>Zones <span style="text-transform:none;letter-spacing:0;font-weight:400">· tap a zone for units</span></h2>
  <div id="zones"></div>
 </main>
-<footer><b>ISM KOZHIKODE SOUTH</b>Counts only. Updates every minute. Please don't share this link outside the Jilla team.</footer>
+<footer><b>ISM KOZHIKODE SOUTH</b>Updates every minute. Please don't share this link outside the Jilla team.</footer>
 <script>
 (function(){
 const FEED='https://script.google.com/macros/s/AKfycbx4LzxxNgD9kBsoS2mOubmNudIMw6Tluye5q7_Gwnyjuzz149wYMeS3MXC37FZoV5vO/exec';
@@ -102,6 +111,7 @@ const key=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();
 const $=id=>document.getElementById(id);
 const open=new Set();
 let busy=false,last=null;
+const openU=new Set();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=x=>Number(x||0).toLocaleString('en-IN');
 const fmt=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})};
@@ -111,13 +121,15 @@ function jsonp(url){return new Promise((res,rej)=>{const cb='cb'+Date.now().toSt
  function clean(){clearTimeout(t);delete window[cb];s.remove()}
  let done=false;window[cb]=d=>{done=true;clean();res(d)};s.onerror=()=>{clean();rej(new Error('load'))};s.onload=()=>{if(!done){clean();rej(new Error('notready'))}};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
 
+async function getFeed(){
+ const url=FEED+'?k='+encodeURIComponent(key)+'&t='+Date.now();
+ try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),20000);const r=await fetch(url,{signal:ac.signal,cache:'no-store'});clearTimeout(to);return await r.json()}
+ catch(e){try{return await jsonp(url)}catch(e2){return e2&&e2.message==='notready'?{ok:false}:null}}
+}
 async function load(){
  if(busy)return; if(!key){showMsg('This page needs the full team link. Please open the link that was shared with the Jilla team.');$('when').textContent='';return}
  busy=true;$('refresh').disabled=true;$('refresh').textContent='Loading…';
- const url=FEED+'?k='+encodeURIComponent(key)+'&t='+Date.now();
- let d=null;
- try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),20000);const r=await fetch(url,{signal:ac.signal,cache:'no-store'});clearTimeout(to);d=await r.json()}
- catch(e){try{d=await jsonp(url)}catch(e2){d=e2&&e2.message==='notready'?{ok:false}:null}}
+ const d=await getFeed();
  busy=false;$('refresh').disabled=false;$('refresh').textContent='Refresh';
  if(!d){if(!last)$('when').textContent='';showMsg(last?'Could not refresh just now. Showing the last numbers.':'Could not load the numbers. Check the internet connection and tap Refresh.');return}
  if(!d.ok){showMsg('The team link or the Sheet script is not ready. Ask Fath to check the dashboard script.');$('when').textContent='';return}
@@ -132,14 +144,18 @@ function render(d){
  $('zones').innerHTML=zs.map(z=>{
   const id='z'+ORDER.indexOf(z.zone);const isOpen=open.has(z.zone);
   const units=z.units.slice().sort((a,b)=>(a.unit===''?1:0)-(b.unit===''?1:0)||(b.people-a.people)||(b.regs-a.regs)||a.unit.localeCompare(b.unit));
-  const rows=units.map(u=>'<tr><td class="'+(u.unit?'':'u-none')+'">'+(u.unit?esc(u.unit):'Unit not given')+(u.unit&&!u.listed?'<span class="typed">(typed)</span>':'')+(u.today?'<span class="new">+'+n(u.today)+' today</span>':'')+'</td><td class="num">'+n(u.regs)+'</td><td class="num">'+n(u.people)+'</td></tr>').join('');
-  const tbl=units.length?'<table><thead><tr><th>Unit</th><th>Reg.</th><th>People</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="nounits">No registrations yet.</div>';
+  const rows=units.map(u=>{const uk=z.zone+'|'+u.unit,on=openU.has(uk);
+   const nm=on?'<tr class="names"><td colspan="3">'+(u.names?'<ul class="nl">'+u.names.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(x=>'<li>'+esc(x.n)+(x.x?' <span class="x">(+'+n(x.x)+')</span>':'')+'</li>').join('')+'</ul>':'<p class="hint">Names will show after the new Sheet script is deployed.</p>')+'</td></tr>':'';
+   return '<tr class="u'+(on?' on':'')+'" data-u="'+esc(uk)+'" tabindex="0" role="button" aria-expanded="'+!!on+'"><td class="'+(u.unit?'':'u-none')+'">'+(u.unit?esc(u.unit):'Unit not given')+(u.unit&&!u.listed?'<span class="typed">(typed)</span>':'')+(u.today?'<span class="new">+'+n(u.today)+' today</span>':'')+'</td><td class="num">'+n(u.regs)+'</td><td class="num">'+n(u.people)+'</td></tr>'+nm}).join('');
+  const tbl=units.length?'<p class="hint">Tap a unit to see names</p><table><thead><tr><th>Unit</th><th>Reg.</th><th>People</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="nounits">No registrations yet.</div>';
   const ny=z.notYet&&z.notYet.length?'<div class="notyet">No registration yet from '+z.notYet.length+' unit'+(z.notYet.length>1?'s':'')+':<div class="chips">'+z.notYet.map(u=>'<span class="chip">'+esc(u)+'</span>').join('')+'</div></div>':'';
   return '<section class="zone'+(isOpen?' open':'')+(z.regs?'':' empty')+'" data-z="'+esc(z.zone)+'"><button type="button" aria-expanded="'+isOpen+'" aria-controls="'+id+'"><div class="zrow"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="zname'+(z.zone?'':' none')+'">'+(z.zone?esc(z.zone):'Zone not given')+(z.today?'<span class="new">+'+n(z.today)+' today</span>':'')+'</span><span class="znums"><span><b class="num">'+n(z.regs)+'</b> reg.</span><span><b class="num">'+n(z.people)+'</b> people</span></span></div><div class="barbg"><div class="barfg" style="width:'+(z.people/max*100).toFixed(1)+'%"></div></div></button><div class="units" id="'+id+'"'+(isOpen?'':' hidden')+'>'+tbl+ny+'</div></section>';
  }).join('');
 }
 
-$('zones').addEventListener('click',e=>{const b=e.target.closest('.zone>button');if(!b)return;const s=b.parentElement,z=s.dataset.z;const o=!open.has(z);o?open.add(z):open.delete(z);s.classList.toggle('open',o);b.setAttribute('aria-expanded',o);s.querySelector('.units').hidden=!o});
+function toggleUnit(tr){const uk=tr.dataset.u;openU.has(uk)?openU.delete(uk):openU.add(uk);render(last)}
+$('zones').addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr.u');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleUnit(tr)}});
+$('zones').addEventListener('click',e=>{const tr=e.target.closest('tr.u');if(tr){toggleUnit(tr);return}const b=e.target.closest('.zone>button');if(!b)return;const s=b.parentElement,z=s.dataset.z;const o=!open.has(z);o?open.add(z):open.delete(z);s.classList.toggle('open',o);b.setAttribute('aria-expanded',o);s.querySelector('.units').hidden=!o});
 $('refresh').addEventListener('click',load);
 setInterval(()=>{if(document.visibilityState==='visible')load()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&last&&Date.now()-new Date(last.at)>45000)load()});
