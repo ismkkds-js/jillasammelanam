@@ -54,6 +54,8 @@ h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)
 .goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
 .goalrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--mut)}
 .goalrow b{color:var(--ink);font-size:16px}
+.goalrow .gl{color:var(--maroon);font-weight:700;font-size:15px}
+.goalrow .gl b{color:var(--maroon);font-size:17px}
 .goal .barbg{height:10px}
 .barfg.done{background:linear-gradient(90deg,#2f9a5c,var(--green))}
 .tgt{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:5px}
@@ -116,7 +118,7 @@ footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color
   <div class="stat"><b class="num" id="tPeople">–</b><span>People coming</span></div>
   <div class="stat today"><b class="num" id="tToday">–</b><span>New today</span></div>
  </div>
- <div class="goal" id="goal" hidden><div class="goalrow"><span>Target: people coming</span><b class="num" id="gTxt"></b></div><div class="barbg"><div class="barfg" id="gBar"></div></div></div>
+ <div class="goal" id="goal" hidden><div class="goalrow"><span class="gl">Minimum target: <b class="num" id="gT"></b> people</span><b class="num" id="gTxt"></b></div><div class="barbg"><div class="barfg" id="gBar"></div></div></div>
  <div class="meta"><span id="when">Loading…</span><button class="refresh" id="refresh" type="button">Refresh</button></div>
  <h2>Zones <span style="text-transform:none;letter-spacing:0;font-weight:400">· tap a zone for units</span></h2>
  <div id="zones"></div>
@@ -163,7 +165,7 @@ async function load(){
 function render(d){
  $('tRegs').textContent=n(d.total.regs);$('tPeople').textContent=n(d.total.people);$('tToday').textContent=(d.total.today?'+':'')+n(d.total.today);
  $('when').textContent=(d.lastEntry?'Last registration '+fmt(d.lastEntry)+' · ':'')+'Checked '+fmt(d.at);
- const gp=pct(d.total.people,TT);$('gTxt').textContent=n(d.total.people)+' of '+n(TT)+' · '+gp+'%';$('gBar').style.width=Math.min(100,gp)+'%';$('gBar').classList.toggle('done',gp>=100);$('goal').hidden=false;
+ const gp=pct(d.total.people,TT);$('gT').textContent=n(TT);$('gTxt').textContent=n(d.total.people)+' so far · '+gp+'%';$('gBar').style.width=Math.min(100,gp)+'%';$('gBar').classList.toggle('done',gp>=100);$('goal').hidden=false;
  const zs=d.zones.filter(z=>z.zone!==''||z.regs>0).sort((a,b)=>(b.people-a.people)||(b.regs-a.regs)||(ORDER.indexOf(a.zone)-ORDER.indexOf(b.zone)));
  $('zones').innerHTML=zs.map(z=>{
   const id='z'+ORDER.indexOf(z.zone);const isOpen=open.has(z.zone);
@@ -236,7 +238,7 @@ async function drawPages(d,wu){
     const bx=P+i*(bw+24);x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(bx,sy,bw,170,22);x.fill();x.stroke();
     x.textAlign='center';x.fillStyle=s[2];x.font='800 68px '+S;x.fillText(s[0],bx+bw/2,sy+92);
     x.fillStyle='#6b5a5a';x.font='500 28px '+S;x.fillText(s[1],bx+bw/2,sy+140);x.textAlign='left'});
-   const gp=pct(d.total.people,TT);x.fillStyle='#6b5a5a';x.font='600 28px '+S;x.fillText('Target: people coming',P,sy+232);x.textAlign='right';x.fillStyle='#201B1B';x.font='800 30px '+S;x.fillText(n(d.total.people)+' of '+n(TT)+' · '+gp+'%',W-P,sy+232);x.textAlign='left';
+   const gp=pct(d.total.people,TT);x.fillStyle='#650D24';x.font='800 32px '+S;x.fillText('Minimum target: '+n(TT)+' people',P,sy+232);x.textAlign='right';x.fillStyle='#201B1B';x.font='800 30px '+S;x.fillText(n(d.total.people)+' so far · '+gp+'%',W-P,sy+232);x.textAlign='left';
    bar(x,P,sy+250,W-2*P,18,gp);
   }else{
    x.fillStyle='#4D0114';x.fillRect(0,0,W,176);x.fillStyle='#F5B900';x.fillRect(0,176,W,8);
