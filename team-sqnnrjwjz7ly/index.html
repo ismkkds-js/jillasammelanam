@@ -95,6 +95,7 @@ tr.names td{border-top:0;padding:0 0 8px 15px;text-align:left}
 .sharebtn{text-align:center;line-height:1.25;padding:10px 14px}
 .sharebtn[disabled]{opacity:.6}
 .sharenote{font-size:12px;color:var(--mut);margin-top:6px}
+.minnote{max-width:640px;margin:18px auto 0;padding:10px 14px;text-align:center;font-weight:700;font-size:14px;color:var(--maroon)}
 footer{padding:22px 0 calc(26px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--mut)}
 footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color:var(--maroon);display:block}
 </style>
@@ -121,6 +122,7 @@ footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color
  <div id="zones"></div>
 </main>
 <div class="wrap sharebox" id="sharebox" hidden><div class="sharebtns"><button class="sharebtn" id="shareZ" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="lbl">Share to Team <small>(zone count only)</small></span></button><button class="sharebtn alt" id="shareU" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="lbl">Share to Team <small>(zone count+unit list)</small></span></button></div><div class="sharenote" id="sharenote">Counts only, no names. A long list comes as a few pages, shared together. Pick the Jilla team WhatsApp group.</div></div>
+<p class="minnote">Targets shown are the minimum to be achieved.</p>
 <footer><b>ISM KOZHIKODE SOUTH</b>Updates every minute. Please don't share this link outside the Jilla team.</footer>
 <script>
 (function(){
@@ -194,7 +196,7 @@ const sortU=us=>us.slice().sort((a,b)=>(a.unit===''?1:0)-(b.unit===''?1:0)||(b.p
 function bar(x,bx,by,bw,bh,q){x.fillStyle='#efe4d3';x.beginPath();x.roundRect(bx,by,bw,bh,bh/2);x.fill();if(q>0){x.fillStyle=q>=100?'#1f7a45':'#7a0d2a';x.beginPath();x.roundRect(bx,by,Math.max(bh,bw*Math.min(100,q)/100),bh,bh/2);x.fill()}}
 async function drawPages(d,wu){
  await fontsReady();
- const W=1080,H=wu?1920:2400,P=56,FOOT=104,S='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',M='"Dash Mal",'+S,S2=S.replace(',sans-serif',',"Dash Mal",sans-serif');
+ const W=1080,H=wu?1920:2500,P=56,FOOT=150,S='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',M='"Dash Mal",'+S,S2=S.replace(',sans-serif',',"Dash Mal",sans-serif');
  const ZH=wu?128:106,UR=58,NY=46,GAP=wu?22:10,FIRST=780,NEXT=262;
  const zs=zonesFor(d),pages=[];let cur=null,y=0;
  const newPage=()=>{if(cur)cur.end=y;cur={chunks:[]};pages.push(cur);y=pages.length===1?FIRST:NEXT};
@@ -260,7 +262,8 @@ async function drawPages(d,wu){
     x.font='600 31px '+S;x.fillStyle='#201B1B';x.textAlign='right';x.fillText(n(u.regs),cM,uy+40);x.fillText(n(u.people),cR,uy+40);x.textAlign='left';uy+=UR});
    if(ch.ny){x.fillStyle='#8a7a7a';x.font='500 26px '+S;x.fillText(z.notYet.length+' unit'+(z.notYet.length>1?'s':'')+' yet to register',P+48,uy+32)}
   });
-  x.fillStyle='#650D24';x.font='700 30px "ISM Stencil",Georgia,serif';x.textAlign='center';x.fillText('ISM KOZHIKODE SOUTH',W/2,h-56);
+  x.fillStyle='#650D24';x.font='700 26px '+S;x.textAlign='center';x.fillText('Targets shown are the minimum to be achieved.',W/2,h-104);
+  x.fillStyle='#650D24';x.font='700 30px "ISM Stencil",Georgia,serif';x.fillText('ISM KOZHIKODE SOUTH',W/2,h-56);
   x.fillStyle='#6b5a5a';x.font='500 22px '+S;x.fillText('Counts only · '+stamp(d.at)+(N>1?' · page '+(pi+1)+' of '+N:''),W/2,h-22);x.textAlign='left';
   out.push(await new Promise(r=>c.toBlob(r,'image/png')));
  }
