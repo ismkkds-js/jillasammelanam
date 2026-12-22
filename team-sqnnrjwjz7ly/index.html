@@ -42,26 +42,27 @@ h1{margin:14px 0 2px;font:800 24px/1.25 "Dash Mal",sans-serif}
 .msg{background:#fff4d6;border:1px solid #efd58a;color:#5a4300;border-radius:12px;padding:12px 14px;margin:14px 0}
 
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px;font-weight:700}
-.zone{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
-.zone>button{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 14px;color:inherit}
+.zone{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:7px;overflow:hidden}
+.zone>button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px 9px;min-height:48px;color:inherit}
 .zrow{display:flex;align-items:baseline;gap:10px}
 .zname{flex:1;font-weight:700;font-size:16px;color:var(--maroon)}
 .zname.none{color:var(--mut);font-style:italic}
-.znums{display:flex;flex:none;gap:14px;font-size:14px;color:var(--mut)}
+.znums{flex:none;font-size:13px;color:var(--mut)}
 .znums b{color:var(--ink);font-size:17px}
 .chev{width:18px;color:var(--mut);transition:transform .2s;flex:none}
 .zone.open .chev{transform:rotate(90deg)}
 .goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
-.goalrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--mut)}
+.goalrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:14px;color:var(--mut)}
 .goalrow b{color:var(--ink);font-size:16px}
-.goalrow .gl{color:var(--maroon);font-weight:700;font-size:15px}
+.goalrow .gl{color:var(--maroon);font-weight:700;font-size:15px;white-space:nowrap}
+#gTxt{white-space:nowrap}
 .goalrow .gl b{color:var(--maroon);font-size:17px}
 .goal .barbg{height:10px}
 .barfg.done{background:linear-gradient(90deg,#2f9a5c,var(--green))}
-.tgt{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:5px}
+.tgt{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:3px;line-height:1.3}
 .tgt b{color:var(--ink)}
 .tgt .ok{color:var(--green);font-weight:700}
-.barbg{height:6px;background:#efe4d3;border-radius:99px;margin-top:8px;overflow:hidden}
+.barbg{height:6px;background:#efe4d3;border-radius:99px;margin-top:6px;overflow:hidden}
 .barfg{height:100%;background:linear-gradient(90deg,var(--burg),var(--maroon));border-radius:99px}
 .new{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;color:var(--green);background:#e5f3ea;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .zone.empty .zname{color:var(--mut)}
@@ -177,7 +178,7 @@ function render(d){
    return '<tr class="u'+(on?' on':'')+'" data-u="'+esc(uk)+'" tabindex="0" role="button" aria-expanded="'+!!on+'"><td class="'+(u.unit?'':'u-none')+'">'+(u.unit?esc(u.unit):'Unit not given')+(u.unit&&!u.listed?'<span class="typed">(typed)</span>':'')+(u.today?'<span class="new">+'+n(u.today)+' today</span>':'')+'</td><td class="num">'+n(u.regs)+'</td><td class="num">'+n(u.people)+'</td></tr>'+nm}).join('');
   const tbl=units.length?'<p class="hint">Tap a unit to see names</p><table><thead><tr><th>Unit</th><th>Reg.</th><th>People</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="nounits">No registrations yet.</div>';
   const ny=z.notYet&&z.notYet.length?'<div class="notyet">No registration yet from '+z.notYet.length+' unit'+(z.notYet.length>1?'s':'')+':<div class="chips">'+z.notYet.map(u=>'<span class="chip">'+esc(u)+'</span>').join('')+'</div></div>':'';
-  return '<section class="zone'+(isOpen?' open':'')+(z.regs?'':' empty')+'" data-z="'+esc(z.zone)+'"><button type="button" aria-expanded="'+isOpen+'" aria-controls="'+id+'"><div class="zrow"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="zname'+(z.zone?'':' none')+'">'+(z.zone?esc(z.zone):'Zone not given')+(z.today?'<span class="new">+'+n(z.today)+' today</span>':'')+'</span><span class="znums"><span><b class="num">'+n(z.regs)+'</b> reg.</span><span><b class="num">'+n(z.people)+'</b> people</span></span></div>'+(TARGETS[z.zone]?(()=>{const t=TARGETS[z.zone],q=pct(z.people,t);return '<div class="barbg"><div class="barfg'+(q>=100?' done':'')+'" style="width:'+Math.min(100,q)+'%"></div></div><div class="tgt"><span>Target <b class="num">'+n(z.people)+' of '+n(t)+'</b> people</span><span class="num'+(q>=100?' ok':'')+'">'+(q>=100?'Reached · ':'')+q+'%</span></div>'})():'')+'</button><div class="units" id="'+id+'"'+(isOpen?'':' hidden')+'>'+tbl+ny+'</div></section>';
+  return '<section class="zone'+(isOpen?' open':'')+(z.regs?'':' empty')+'" data-z="'+esc(z.zone)+'"><button type="button" aria-expanded="'+isOpen+'" aria-controls="'+id+'"><div class="zrow"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="zname'+(z.zone?'':' none')+'">'+(z.zone?esc(z.zone):'Zone not given')+(z.today?'<span class="new">+'+n(z.today)+' today</span>':'')+'</span><span class="znums"><b class="num">'+n(z.regs)+'</b> reg.</span></div>'+(TARGETS[z.zone]?(()=>{const t=TARGETS[z.zone],q=pct(z.people,t);return '<div class="barbg"><div class="barfg'+(q>=100?' done':'')+'" style="width:'+Math.min(100,q)+'%"></div></div><div class="tgt"><span><b class="num">'+n(z.people)+' / '+n(t)+'</b> people</span><span class="num'+(q>=100?' ok':'')+'">'+(q>=100?'Reached · ':'')+q+'%</span></div>'})():'<div class="tgt"><span><b class="num">'+n(z.people)+'</b> people · No target</span></div>')+'</button><div class="units" id="'+id+'"'+(isOpen?'':' hidden')+'>'+tbl+ny+'</div></section>';
  }).join('');
 }
 
@@ -201,7 +202,7 @@ function bar(x,bx,by,bw,bh,q){x.fillStyle='#efe4d3';x.beginPath();x.roundRect(bx
 async function drawPages(d,wu){
  await fontsReady();
  const W=1080,H=wu?1920:2500,P=56,FOOT=150,S='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',M='"Dash Mal",'+S,S2=S.replace(',sans-serif',',"Dash Mal",sans-serif');
- const ZH=wu?128:106,UR=58,NY=46,GAP=wu?22:10,FIRST=780,NEXT=262;
+ const ZH=wu?112:94,UR=58,NY=46,GAP=wu?22:10,FIRST=780,NEXT=262;
  const zs=zonesFor(d),pages=[];let cur=null,y=0;
  const newPage=()=>{if(cur)cur.end=y;cur={chunks:[]};pages.push(cur);y=pages.length===1?FIRST:NEXT};
  newPage();
@@ -253,12 +254,12 @@ async function drawPages(d,wu){
   const cR=W-P-24,cM=W-P-200,hy=(pi===0?FIRST:NEXT)-20;
   x.fillStyle='#6b5a5a';x.font='700 24px '+S;x.fillText(wu?'ZONE / UNIT':'ZONE',P,hy);x.textAlign='right';x.fillText('REG.',cM,hy);x.fillText('PEOPLE',cR,hy);x.textAlign='left';
   pg.chunks.forEach(ch=>{
-   const z=ch.z,top=ch.top,hz=ZH+ch.rows.length*UR+(ch.ny?NY:0),ty=top+(wu?56:45);
+   const z=ch.z,top=ch.top,hz=ZH+ch.rows.length*UR+(ch.ny?NY:0),ty=top+(wu?50:44);
    x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(P,top,W-2*P,hz,20);x.fill();x.stroke();
    x.fillStyle=z.regs?'#650D24':'#8a7a7a';x.font='800 36px '+S;const zn=fit(x,z.zone||'Zone not given',cM-P-(ch.contd?300:140));x.fillText(zn,P+24,ty);
    if(ch.contd){const zw=x.measureText(zn).width;x.fillStyle='#8a7a7a';x.font='500 26px '+S;x.fillText('(continued)',P+36+zw,ty)}
    x.fillStyle=z.regs?'#201B1B':'#8a7a7a';x.font='800 38px '+S;x.textAlign='right';x.fillText(n(z.regs),cM,ty);x.fillText(n(z.people),cR,ty);x.textAlign='left';
-   {const t=TARGETS[z.zone],by=ty+22;if(t){const q=pct(z.people,t);bar(x,P+24,by,W-2*P-48-270,14,q);x.textAlign='right';x.fillStyle=q>=100?'#1f7a45':'#6b5a5a';x.font='700 26px '+S;x.fillText(n(z.people)+' of '+n(t)+' · '+q+'%',cR,by+14);x.textAlign='left'}else{x.fillStyle='#a89a9a';x.font='500 24px '+S;x.fillText('No target',P+24,by+14)}}
+   {const t=TARGETS[z.zone],by=ty+18;if(t){const q=pct(z.people,t);bar(x,P+24,by,W-2*P-48-250,12,q);x.textAlign='right';x.fillStyle=q>=100?'#1f7a45':'#6b5a5a';x.font='700 24px '+S;x.fillText('of '+n(t)+' · '+(q>=100?'Reached ':'')+q+'%',cR,by+13);x.textAlign='left'}else{x.fillStyle='#a89a9a';x.font='500 22px '+S;x.fillText('No target',P+24,by+13)}}
    let uy=top+ZH;
    ch.rows.forEach(u=>{
     x.strokeStyle='#efe4d3';x.lineWidth=2;x.beginPath();x.moveTo(P+24,uy);x.lineTo(W-P-24,uy);x.stroke();
