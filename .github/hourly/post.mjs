@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const { TEAM_KEY, TG_TOKEN, TG_CHAT, GITHUB_EVENT_NAME } = process.env;
+let chat = TG_CHAT;
 const EVERY = Math.max(1, parseInt(process.env.REPORT_EVERY_HOURS || '1', 10) || 1);
 const HOURS = (process.env.REPORT_HOURS_IST || '0-23').trim();
 
@@ -46,9 +47,10 @@ try {
   const when = new Date(res.at || Date.now()).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
   const caption = `ISM Jilla Sammelanam registrations\n${res.total.regs} registrations · ${res.total.people} people coming\nAs of ${when}`;
   const files = [...z, ...u];
-  for (let i = 0; i < files.length; i += 10) {
-    const part = files.slice(i, i + 10), fd = new FormData();
-    fd.append('chat_id', TG_CHAT);
+  let moved = false;
+  const build = (part, i) => {
+    const fd = new FormData();
+    fd.append('chat_id', chat);
     if (part.length === 1) {
       fd.append('photo', new Blob([Buffer.from(part[0].b64, 'base64')], { type: 'image/png' }), part[0].name);
       if (i === 0) fd.append('caption', caption);
@@ -56,14 +58,24 @@ try {
       fd.append('media', JSON.stringify(part.map((f, j) => ({ type: 'photo', media: 'attach://p' + j, ...(i === 0 && j === 0 ? { caption } : {}) }))));
       part.forEach((f, j) => fd.append('p' + j, new Blob([Buffer.from(f.b64, 'base64')], { type: 'image/png' }), f.name));
     }
+    return fd;
+  };
+  for (let i = 0; i < files.length; i += 10) {
+    const part = files.slice(i, i + 10);
     let resp, json = {};
-    try { resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/${part.length === 1 ? 'sendPhoto' : 'sendMediaGroup'}`, { method: 'POST', body: fd }); json = await resp.json().catch(() => ({})); }
-    catch { throw new Error('Could not reach Telegram.'); }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { resp = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/${part.length === 1 ? 'sendPhoto' : 'sendMediaGroup'}`, { method: 'POST', body: build(part, i) }); json = await resp.json().catch(() => ({})); }
+      catch { throw new Error('Could not reach Telegram.'); }
+      const to = json && json.parameters && json.parameters.migrate_to_chat_id;
+      if (!json.ok && to && !moved) { chat = String(to); moved = true; continue; } // group became a supergroup: resend to its new ID
+      break;
+    }
     if (!resp.ok || !json.ok) throw new Error('Telegram refused the images: ' + String(json.description || resp.status).replace(/bot\d+:[\w-]+/g, 'bot***'));
   }
+  if (moved) console.log('The Telegram group has a new ID (it became a supergroup), so the images went there. Updating the TG_CHAT secret to the new ID will save a retry each run.');
   console.log(`Posted ${files.length} image(s) to Telegram.`); // no figures in public logs
 } catch (e) {
-  console.error(String(e && e.message || 'Failed.').split(TEAM_KEY).join('***').split(TG_TOKEN).join('***'));
+  console.error(String(e && e.message || 'Failed.').split(TEAM_KEY).join('***').split(TG_TOKEN).join('***').split(String(chat)).join('***').split(String(TG_CHAT)).join('***'));
   code = 1;
 } finally {
   if (browser) await browser.close().catch(() => {});
