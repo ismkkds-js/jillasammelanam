@@ -291,6 +291,10 @@ $('shareU').addEventListener('click',()=>doShare('u'));
 $('shareZ').addEventListener('click',()=>doShare('z'));
 $('shareC').addEventListener('click',()=>doShare('c'));
 window.__render=render;
+// hooks for the hourly Telegram images (GitHub Actions): ready when live data is loaded
+window.__ismReady=()=>!!(last&&last.ok);
+window.__ismShots=async()=>{await prepShot(last);const enc=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({name:f.name,b64:String(r.result).split(',')[1]});r.onerror=rej;r.readAsDataURL(f)});
+ return {z:await Promise.all((shots.z||[]).map(enc)),u:await Promise.all((shots.u||[]).map(enc)),total:last.total,at:last.at}};
 load();
 })();
 </script>

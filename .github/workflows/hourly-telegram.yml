@@ -1,0 +1,38 @@
+name: Registration images to Telegram
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # every hour at :17 (UTC = :47 IST); GitHub can run it some minutes late
+  workflow_dispatch: {}     # "Run workflow" button for an instant report
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-report
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install headless Chrome and fonts
+        run: |
+          npm install --no-save --no-audit --no-fund --silent playwright@1.49.1
+          npx playwright install --with-deps chromium > /dev/null
+          sudo apt-get install -y -qq fonts-inter > /dev/null
+          mkdir -p ~/.config/fontconfig
+          printf '<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias><alias><family>system-ui</family><prefer><family>Inter</family></prefer></alias></fontconfig>' > ~/.config/fontconfig/fonts.conf
+      - name: Make and post images
+        env:
+          TEAM_KEY: ${{ secrets.TEAM_KEY }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          REPORT_EVERY_HOURS: ${{ vars.REPORT_EVERY_HOURS }}
+          REPORT_HOURS_IST: ${{ vars.REPORT_HOURS_IST }}
+        run: node .github/hourly/post.mjs
