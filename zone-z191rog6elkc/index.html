@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4d0114">
+<title>ISM ജില്ലാ സമ്മേളനം · Zone dashboard</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<style>
+@font-face{font-family:"Dash Mal";font-weight:400 900;font-display:swap;src:url(../team-sqnnrjwjz7ly/mal.woff2) format("woff2")}
+@font-face{font-family:"ISM Stencil";font-weight:700;font-display:swap;src:url(../assets/fonts/ism-stencil.woff2) format("woff2")}
+:root{--maroon:#650D24;--burg:#870D2D;--ivory:#F7F0E4;--yellow:#F5B900;--ink:#201B1B;--wall:#4D0114;--mut:#6b5a5a;--line:#e5d8c6;--card:#fffdf8;--green:#1f7a45}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ivory);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Dash Mal",sans-serif}
+.ml{font-family:"Dash Mal",system-ui,sans-serif}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+
+header{background:var(--wall);color:var(--ivory);padding:max(14px,env(safe-area-inset-top)) 0 18px;border-bottom:4px solid var(--yellow)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .ism{font:700 34px/1 "ISM Stencil",Georgia,serif;letter-spacing:.04em;color:#fff}
+.brand .bar{width:2px;height:30px;background:var(--yellow)}
+.brand .place{font:800 17px/1.2 "Dash Mal",sans-serif}
+.zhead{margin:10px 0 0;font-weight:800;font-size:22px;color:var(--yellow)}
+h1{margin:14px 0 2px;font:800 24px/1.25 "Dash Mal",sans-serif}
+.sub{margin:0;opacity:.85;font-size:14px}
+.team{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(245,185,0,.16);color:var(--yellow);border:1px solid rgba(245,185,0,.5);border-radius:99px;padding:2px 10px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+.stat b{display:block;font-size:32px;line-height:1.1;color:var(--maroon)}
+.stat span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.stat.today b{color:var(--green)}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px;font-size:13px;color:var(--mut)}
+.refresh{border:1.5px solid var(--line);background:var(--card);color:var(--maroon);font-weight:700;border-radius:10px;padding:8px 14px;min-height:40px;white-space:nowrap}
+.refresh[disabled]{opacity:.6}
+.msg{background:#fff4d6;border:1px solid #efd58a;color:#5a4300;border-radius:12px;padding:12px 14px;margin:14px 0}
+
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px;font-weight:700}
+.zone{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:7px;overflow:hidden}
+.zone>button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px 9px;min-height:48px;color:inherit}
+.zrow{display:flex;align-items:baseline;gap:10px}
+.zname{flex:1;font-weight:700;font-size:16px;color:var(--maroon)}
+.zname.none{color:var(--mut);font-style:italic}
+.znums{flex:none;font-size:13px;color:var(--mut)}
+.znums b{color:var(--ink);font-size:17px}
+.chev{width:18px;color:var(--mut);transition:transform .2s;flex:none}
+.zone.open .chev{transform:rotate(90deg)}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px}
+.goalrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:14px;color:var(--mut)}
+.goalrow b{color:var(--ink);font-size:16px}
+.goalrow .gl{color:var(--maroon);font-weight:700;font-size:15px;white-space:nowrap}
+#gTxt{white-space:nowrap}
+.goalrow .gl b{color:var(--maroon);font-size:17px}
+.goal .barbg{height:10px}
+.barfg.done{background:linear-gradient(90deg,#2f9a5c,var(--green))}
+.tgt{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:3px;line-height:1.3}
+.tgt b{color:var(--ink)}
+.tgt .ok{color:var(--green);font-weight:700}
+.barbg{height:6px;background:#efe4d3;border-radius:99px;margin-top:6px;overflow:hidden}
+.barfg{height:100%;background:linear-gradient(90deg,var(--burg),var(--maroon));border-radius:99px}
+.new{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;color:var(--green);background:#e5f3ea;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.zone.empty .zname{color:var(--mut)}
+.zone.empty>button{padding:10px 14px}
+.units{border-top:1px solid var(--line);padding:6px 14px 12px;background:#fbf6ec}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);font-weight:600;text-align:right;padding:6px 0 4px 12px}
+th:first-child{text-align:left}
+td{padding:7px 0 7px 12px;border-top:1px solid #eee2cf;text-align:right}
+td:first-child{text-align:left;padding-right:10px}
+td.u-none{color:var(--mut);font-style:italic}
+.typed{font-size:11px;color:var(--mut);margin-left:4px}
+.notyet{margin-top:10px;font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:#fff;border:1px dashed #d9c7ad;border-radius:99px;padding:2px 10px;font-size:13px;color:#7a6767}
+.nounits{font-size:13px;color:var(--mut);padding:6px 0}
+tr.u{cursor:pointer;-webkit-tap-highlight-color:transparent}
+tr.u td:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);margin:0 8px 2px 0;transition:transform .2s}
+tr.u.on td:first-child::before{transform:rotate(45deg)}
+tr.names td{border-top:0;padding:0 0 8px 15px;text-align:left}
+.nl{list-style:none;margin:0;padding:6px 10px;background:#fff;border:1px solid #eee2cf;border-radius:10px;font-size:14px;columns:1}
+.nl li{padding:3px 0;border-bottom:1px solid #f4ecdf}
+.nl li:last-child{border-bottom:0}
+.nl .x{color:var(--green);font-weight:700}
+.hint{font-size:12px;color:var(--mut);margin:2px 0 6px}
+.sharebox{margin:20px 0 4px;text-align:center}
+.sharebtn{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--yellow);color:#2a0a10;font-weight:800;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 16px rgba(101,13,36,.18)}
+.sharebtns{display:grid;gap:10px}
+.sharebtn.ghost{background:var(--card);color:var(--maroon);border:1.5px solid var(--line);box-shadow:none}
+.sharebtn.alt{background:var(--maroon);color:#fff}
+.sharebtn svg{width:22px;height:22px;flex:none}
+.sharebtn .lbl{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.sharebtn small{font-size:14px;font-weight:700;opacity:.85}
+.sharebtn{text-align:center;line-height:1.25;padding:10px 14px}
+.sharebtn[disabled]{opacity:.6}
+.sharenote{font-size:12px;color:var(--mut);margin-top:6px}
+.minnote{max-width:640px;margin:18px auto 0;padding:10px 14px;text-align:center;font-weight:700;font-size:14px;color:var(--maroon)}
+/* zone page: one zone, units shown straight away */
+.zone>button{display:none}
+.zone .units{border-top:0;background:var(--card)}
+.zone .units>.hint{display:none}
+.zone .units[hidden]{display:block!important}
+footer{padding:22px 0 calc(26px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--mut)}
+footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color:var(--maroon);display:block}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand"><span class="ism">ISM</span><span class="bar"></span><span class="place">കോഴിക്കോട് സൗത്ത്</span></div>
+  <h1>ജില്ലാ സമ്മേളനം</h1>
+  <p class="zhead" id="zhead">Zone dashboard</p>
+  <p class="sub">Registration status · 1 Jan 2027, Town Hall, Kozhikode</p>
+  <span class="team">Zone coordinators only</span>
+ </div>
+</header>
+<main class="wrap">
+ <div id="msg" class="msg" hidden></div>
+ <div class="stats">
+  <div class="stat"><b class="num" id="tRegs">–</b><span>Registrations</span></div>
+  <div class="stat"><b class="num" id="tPeople">–</b><span>People coming</span></div>
+  <div class="stat today"><b class="num" id="tToday">–</b><span>New today</span></div>
+ </div>
+ <div class="goal" id="goal" hidden><div class="goalrow"><span class="gl">Minimum target: <b class="num" id="gT"></b> people</span><b class="num" id="gTxt"></b></div><div class="barbg"><div class="barfg" id="gBar"></div></div></div>
+ <div class="meta"><span id="when">Loading…</span><button class="refresh" id="refresh" type="button">Refresh</button></div>
+ <h2>Units <span style="text-transform:none;letter-spacing:0;font-weight:400">· tap a unit to see names</span></h2>
+ <div id="zones"></div>
+</main>
+<p class="minnote">Targets shown are the minimum to be achieved.</p>
+<footer><b>ISM KOZHIKODE SOUTH</b>Updates every minute. Please don't share this link outside your zone team.</footer>
+<script>
+(function(){
+const FEED='https://script.google.com/macros/s/AKfycbx4LzxxNgD9kBsoS2mOubmNudIMw6Tluye5q7_Gwnyjuzz149wYMeS3MXC37FZoV5vO/exec';
+const TARGETS={'Mukkam':50,'Koduvally East':40,'Koduvally West':40,'Elathoor East':50,'Elathoor West':25,'Civil':30,'City':30,'City South':75,'Beypore':100,'Feroke':50,'Pallikkandy':10};
+const TT=Object.values(TARGETS).reduce((a,b)=>a+b,0);
+const pct=(v,t)=>t?Math.round(v/t*100):0;
+const zrank=z=>z===''?2:z==='Other'?1:0;
+const byName=(a,b)=>(zrank(a.zone)-zrank(b.zone))||a.zone.localeCompare(b.zone);
+const ORDER=['Feroke','Koduvally East','Koduvally West','Beypore','Mukkam','Elathoor East','Elathoor West','City','Civil','City South','Pallikkandy','Other',''];
+const key=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();
+const $=id=>document.getElementById(id);
+const open=new Set();
+let busy=false,last=null;
+const openU=new Set();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=x=>Number(x||0).toLocaleString('en-IN');
+const fmt=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})};
+function showMsg(t){const m=$('msg');if(t){m.textContent=t;m.hidden=false}else m.hidden=true}
+
+function jsonp(url){return new Promise((res,rej)=>{const cb='cb'+Date.now().toString(36);const s=document.createElement('script');const t=setTimeout(()=>{clean();rej(new Error('timeout'))},20000);
+ function clean(){clearTimeout(t);delete window[cb];s.remove()}
+ let done=false;window[cb]=d=>{done=true;clean();res(d)};s.onerror=()=>{clean();rej(new Error('load'))};s.onload=()=>{if(!done){clean();rej(new Error('notready'))}};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
+
+async function getFeed(){
+ const url=FEED+'?k='+encodeURIComponent(key)+'&t='+Date.now();
+ try{const ac=new AbortController();const to=setTimeout(()=>ac.abort(),20000);const r=await fetch(url,{signal:ac.signal,cache:'no-store'});clearTimeout(to);return await r.json()}
+ catch(e){try{return await jsonp(url)}catch(e2){return e2&&e2.message==='notready'?{ok:false}:null}}
+}
+async function load(){
+ if(busy)return; if(!key){showMsg('This page needs the full team link. Please open the link that was shared with the Jilla team.');$('when').textContent='';return}
+ busy=true;$('refresh').disabled=true;$('refresh').textContent='Loading…';
+ const d=await getFeed();
+ busy=false;$('refresh').disabled=false;$('refresh').textContent='Refresh';
+ if(!d){if(!last)$('when').textContent='';showMsg(last?'Could not refresh just now. Showing the last numbers.':'Could not load the numbers. Check the internet connection and tap Refresh.');return}
+ if(!d.ok){showMsg('This zone link is not ready yet. It starts working once the registration Sheet is updated. Please check again later.');$('when').textContent='';return}
+ showMsg('');last=d;render(d);
+}
+
+function render(d){
+ $('tRegs').textContent=n(d.total.regs);$('tPeople').textContent=n(d.total.people);$('tToday').textContent=(d.total.today?'+':'')+n(d.total.today);
+ $('when').textContent=(d.lastEntry?'Last registration '+fmt(d.lastEntry)+' · ':'')+'Checked '+fmt(d.at);
+ const ZN=d.scope==='zone'?d.zone:'';if(ZN){$('zhead').textContent=ZN+' zone';document.title='ISM · '+ZN+' zone';open.add(ZN)}
+ const TG=ZN?(TARGETS[ZN]||0):TT;if(!TG){$('goal').hidden=true}else{const gp=pct(d.total.people,TG);$('gT').textContent=n(TG);$('gTxt').textContent=n(d.total.people)+' so far · '+gp+'%';$('gBar').style.width=Math.min(100,gp)+'%';$('gBar').classList.toggle('done',gp>=100);$('goal').hidden=false}
+ const zs=d.zones.filter(z=>z.zone!==''||z.regs>0).sort(byName);
+ $('zones').innerHTML=zs.map(z=>{
+  const id='z'+ORDER.indexOf(z.zone);const isOpen=open.has(z.zone);
+  const units=z.units.slice().sort((a,b)=>(a.unit===''?1:0)-(b.unit===''?1:0)||(b.people-a.people)||(b.regs-a.regs)||a.unit.localeCompare(b.unit));
+  const rows=units.map(u=>{const uk=z.zone+'|'+u.unit,on=openU.has(uk);
+   const nm=on?'<tr class="names"><td colspan="3">'+(u.names?'<ul class="nl">'+u.names.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(x=>'<li>'+esc(x.n)+(x.x?' <span class="x">(+'+n(x.x)+')</span>':'')+'</li>').join('')+'</ul>':'<p class="hint">Names will show after the new Sheet script is deployed.</p>')+'</td></tr>':'';
+   return '<tr class="u'+(on?' on':'')+'" data-u="'+esc(uk)+'" tabindex="0" role="button" aria-expanded="'+!!on+'"><td class="'+(u.unit?'':'u-none')+'">'+(u.unit?esc(u.unit):'Unit not given')+(u.unit&&!u.listed?'<span class="typed">(typed)</span>':'')+(u.today?'<span class="new">+'+n(u.today)+' today</span>':'')+'</td><td class="num">'+n(u.regs)+'</td><td class="num">'+n(u.people)+'</td></tr>'+nm}).join('');
+  const tbl=units.length?'<p class="hint">Tap a unit to see names</p><table><thead><tr><th>Unit</th><th>Reg.</th><th>People</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="nounits">No registrations yet.</div>';
+  const ny=z.notYet&&z.notYet.length?'<div class="notyet">No registration yet from '+z.notYet.length+' unit'+(z.notYet.length>1?'s':'')+':<div class="chips">'+z.notYet.map(u=>'<span class="chip">'+esc(u)+'</span>').join('')+'</div></div>':'';
+  return '<section class="zone'+(isOpen?' open':'')+(z.regs?'':' empty')+'" data-z="'+esc(z.zone)+'"><button type="button" aria-expanded="'+isOpen+'" aria-controls="'+id+'"><div class="zrow"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="zname'+(z.zone?'':' none')+'">'+(z.zone?esc(z.zone):'Zone not given')+(z.today?'<span class="new">+'+n(z.today)+' today</span>':'')+'</span><span class="znums"><b class="num">'+n(z.regs)+'</b> reg.</span></div>'+(TARGETS[z.zone]?(()=>{const t=TARGETS[z.zone],q=pct(z.people,t);return '<div class="barbg"><div class="barfg'+(q>=100?' done':'')+'" style="width:'+Math.min(100,q)+'%"></div></div><div class="tgt"><span><b class="num">'+n(z.people)+' / '+n(t)+'</b> people</span><span class="num'+(q>=100?' ok':'')+'">'+(q>=100?'Reached · ':'')+q+'%</span></div>'})():'<div class="tgt"><span><b class="num">'+n(z.people)+'</b> people · No target</span></div>')+'</button><div class="units" id="'+id+'"'+(isOpen?'':' hidden')+'>'+tbl+ny+'</div></section>';
+ }).join('');
+}
+
+function toggleUnit(tr){const uk=tr.dataset.u;openU.has(uk)?openU.delete(uk):openU.add(uk);render(last)}
+$('zones').addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr.u');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleUnit(tr)}});
+$('zones').addEventListener('click',e=>{const tr=e.target.closest('tr.u');if(tr){toggleUnit(tr);return}const b=e.target.closest('.zone>button');if(!b)return;const s=b.parentElement,z=s.dataset.z;const o=!open.has(z);o?open.add(z):open.delete(z);s.classList.toggle('open',o);b.setAttribute('aria-expanded',o);s.querySelector('.units').hidden=!o});
+$('refresh').addEventListener('click',load);
+setInterval(()=>{if(document.visibilityState==='visible')load()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&last&&Date.now()-new Date(last.at)>45000)load()});
+window.addEventListener('hashchange',()=>location.reload());
+// ---------- share as image (counts only) ----------
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+const shots={u:null,z:null,c:null};let shotFor=null;
+async function fontsReady(){try{await Promise.all(['800 40px "Dash Mal"','700 40px "ISM Stencil"'].map(f=>document.fonts.load(f,'ജില്ലാ ISM')));await document.fonts.ready}catch(e){}}
+function fit(ctx,t,w){if(ctx.measureText(t).width<=w)return t;while(t.length>1&&ctx.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'}
+function stamp(iso){const d=iso?new Date(iso):new Date();return d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})}
+function zonesFor(d){return d.zones.filter(z=>z.zone!==''||z.regs>0).sort(byName)}
+const sortU=us=>us.slice().sort((a,b)=>(a.unit===''?1:0)-(b.unit===''?1:0)||(b.people-a.people)||(b.regs-a.regs)||a.unit.localeCompare(b.unit));
+// Pages are 1080 x 1920 at most, so WhatsApp keeps the text sharp; a long list becomes several pages shared together.
+function bar(x,bx,by,bw,bh,q){x.fillStyle='#efe4d3';x.beginPath();x.roundRect(bx,by,bw,bh,bh/2);x.fill();if(q>0){x.fillStyle=q>=100?'#1f7a45':'#7a0d2a';x.beginPath();x.roundRect(bx,by,Math.max(bh,bw*Math.min(100,q)/100),bh,bh/2);x.fill()}}
+async function drawPages(d,wu,cl){
+ await fontsReady();
+ const W=1080,H=wu||cl?1920:2500,P=56,FOOT=cl?104:150,S='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',M='"Dash Mal",'+S,S2=S.replace(',sans-serif',',"Dash Mal",sans-serif');
+ const ZH=cl?66:wu?112:94,UR=58,NY=46,GAP=wu?22:10,FIRST=cl?700:780,NEXT=262;
+ const zs=zonesFor(d),pages=[];let cur=null,y=0;
+ const newPage=()=>{if(cur)cur.end=y;cur={chunks:[]};pages.push(cur);y=pages.length===1?FIRST:NEXT};
+ newPage();
+ zs.forEach(z=>{
+  const us=wu?sortU(z.units):[],ny=!!(wu&&z.notYet&&z.notYet.length);let i=0,contd=false,guard=0;
+  while(guard++<500){
+   const r=H-FOOT-y-ZH-GAP,left=us.length-i;
+   if(r<0){newPage();continue}
+   let k=Math.min(left,Math.floor(r/UR));
+   if(left>0&&k===0){newPage();continue}
+   let done=i+k===us.length,showNy=done&&ny&&r-k*UR>=NY;
+   if(done&&ny&&!showNy){if(k>1){k--;done=false}else{newPage();continue}}
+   cur.chunks.push({z,rows:us.slice(i,i+k),ny:showNy,contd,top:y});
+   y+=ZH+k*UR+(showNy?NY:0)+GAP;i+=k;contd=true;
+   if(done&&(!ny||showNy))break;
+   newPage();
+  }
+ });
+ cur.end=y;
+ const N=pages.length,out=[];
+ for(let pi=0;pi<N;pi++){
+  const pg=pages[pi],h=pi===N-1?Math.min(H,pg.end-GAP+FOOT+20):H;
+  const c=document.createElement('canvas');c.width=W;c.height=h;const x=c.getContext('2d');
+  x.fillStyle='#F7F0E4';x.fillRect(0,0,W,h);x.textBaseline='alphabetic';
+  const label=(wu?'Registrations by unit':'Registrations by zone')+' · '+stamp(d.at);
+  if(pi===0){
+   x.fillStyle='#4D0114';x.fillRect(0,0,W,400);x.fillStyle='#F5B900';x.fillRect(0,400,W,10);
+   x.fillStyle='#fff';x.font='700 76px "ISM Stencil",Georgia,serif';x.fillText('ISM',P,128);
+   const iw=x.measureText('ISM').width;x.fillStyle='#F5B900';x.fillRect(P+iw+26,66,5,70);
+   x.fillStyle='#F7F0E4';x.font='800 42px '+M;x.fillText('കോഴിക്കോട് സൗത്ത്',P+iw+58,118);
+   x.fillStyle='#fff';x.font='800 70px '+M;x.fillText('ജില്ലാ സമ്മേളനം',P,236);
+   x.fillStyle='rgba(247,240,228,.88)';x.font='500 32px '+S;x.fillText('1 Jan 2027 · Town Hall, Kozhikode',P,292);
+   x.fillStyle='#F5B900';x.font='700 30px '+S;x.fillText(label,P,352);
+   const sy=450,bw=(W-2*P-2*24)/3;
+   [[n(d.total.regs),'Registrations','#650D24'],[n(d.total.people),'People coming','#650D24'],[(d.total.today?'+':'')+n(d.total.today),'New today','#1f7a45']].forEach((s,i)=>{
+    const bx=P+i*(bw+24);x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(bx,sy,bw,170,22);x.fill();x.stroke();
+    x.textAlign='center';x.fillStyle=s[2];x.font='800 68px '+S;x.fillText(s[0],bx+bw/2,sy+92);
+    x.fillStyle='#6b5a5a';x.font='500 28px '+S;x.fillText(s[1],bx+bw/2,sy+140);x.textAlign='left'});
+   if(!cl){const gp=pct(d.total.people,TT);x.fillStyle='#650D24';x.font='800 32px '+S;x.fillText('Minimum target: '+n(TT)+' people',P,sy+232);x.textAlign='right';x.fillStyle='#201B1B';x.font='800 30px '+S;x.fillText(n(d.total.people)+' so far · '+gp+'%',W-P,sy+232);x.textAlign='left';
+   bar(x,P,sy+250,W-2*P,18,gp);}
+  }else{
+   x.fillStyle='#4D0114';x.fillRect(0,0,W,176);x.fillStyle='#F5B900';x.fillRect(0,176,W,8);
+   x.fillStyle='#fff';x.font='700 56px "ISM Stencil",Georgia,serif';x.fillText('ISM',P,86);
+   const iw=x.measureText('ISM').width;x.fillStyle='#F5B900';x.fillRect(P+iw+22,40,4,54);
+   x.fillStyle='#F7F0E4';x.font='800 34px '+M;x.fillText('ജില്ലാ സമ്മേളനം',P+iw+48,80);
+   x.fillStyle='#F5B900';x.font='700 28px '+S;x.fillText(label,P,140);
+   x.textAlign='right';x.fillStyle='#fff';x.font='700 28px '+S;x.fillText('Page '+(pi+1)+' of '+N,W-P,86);x.textAlign='left';
+  }
+  const cR=W-P-24,cM=W-P-200,hy=(pi===0?FIRST:NEXT)-20;
+  x.fillStyle='#6b5a5a';x.font='700 24px '+S;x.fillText(wu?'ZONE / UNIT':'ZONE',P,hy);x.textAlign='right';x.fillText('REG.',cM,hy);x.fillText('PEOPLE',cR,hy);x.textAlign='left';
+  pg.chunks.forEach(ch=>{
+   const z=ch.z,top=ch.top,hz=ZH+ch.rows.length*UR+(ch.ny?NY:0),ty=top+(cl?45:wu?50:44);
+   x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(P,top,W-2*P,hz,20);x.fill();x.stroke();
+   x.fillStyle=z.regs?'#650D24':'#8a7a7a';x.font='800 36px '+S;const zn=fit(x,z.zone||'Zone not given',cM-P-(ch.contd?300:140));x.fillText(zn,P+24,ty);
+   if(ch.contd){const zw=x.measureText(zn).width;x.fillStyle='#8a7a7a';x.font='500 26px '+S;x.fillText('(continued)',P+36+zw,ty)}
+   x.fillStyle=z.regs?'#201B1B':'#8a7a7a';x.font='800 38px '+S;x.textAlign='right';x.fillText(n(z.regs),cM,ty);x.fillText(n(z.people),cR,ty);x.textAlign='left';
+   if(!cl){const t=TARGETS[z.zone],by=ty+18;if(t){const q=pct(z.people,t);bar(x,P+24,by,W-2*P-48-250,12,q);x.textAlign='right';x.fillStyle=q>=100?'#1f7a45':'#6b5a5a';x.font='700 24px '+S;x.fillText('of '+n(t)+' · '+(q>=100?'Reached ':'')+q+'%',cR,by+13);x.textAlign='left'}else{x.fillStyle='#a89a9a';x.font='500 22px '+S;x.fillText('No target',P+24,by+13)}}
+   let uy=top+ZH;
+   ch.rows.forEach(u=>{
+    x.strokeStyle='#efe4d3';x.lineWidth=2;x.beginPath();x.moveTo(P+24,uy);x.lineTo(W-P-24,uy);x.stroke();
+    x.fillStyle=u.unit?'#201B1B':'#6b5a5a';x.font=(u.unit?'500 ':'italic 500 ')+'31px '+S2;x.fillText(fit(x,u.unit||'Unit not given',cM-P-150),P+48,uy+40);
+    x.font='600 31px '+S;x.fillStyle='#201B1B';x.textAlign='right';x.fillText(n(u.regs),cM,uy+40);x.fillText(n(u.people),cR,uy+40);x.textAlign='left';uy+=UR});
+   if(ch.ny){x.fillStyle='#8a7a7a';x.font='500 26px '+S;x.fillText(z.notYet.length+' unit'+(z.notYet.length>1?'s':'')+' yet to register',P+48,uy+32)}
+  });
+  x.textAlign='center';if(!cl){x.fillStyle='#650D24';x.font='700 26px '+S;x.fillText('Targets shown are the minimum to be achieved.',W/2,h-104)}
+  x.fillStyle='#650D24';x.font='700 30px "ISM Stencil",Georgia,serif';x.fillText('ISM KOZHIKODE SOUTH',W/2,h-56);
+  x.fillStyle='#6b5a5a';x.font='500 22px '+S;x.fillText('Counts only · '+stamp(d.at)+(N>1?' · page '+(pi+1)+' of '+N:''),W/2,h-22);x.textAlign='left';
+  out.push(await new Promise(r=>c.toBlob(r,'image/png')));
+ }
+ return out;
+}
+async function prepShot(d){try{const t=new Date(d.at||Date.now());const ist=new Date(t.getTime()+330*60000).toISOString();const tag=ist.slice(0,10)+'-'+ist.slice(11,16).replace(':','');
+ for(const k of ['u','z','c']){const bs=await drawPages(d,k==='u',k==='c');if(last!==d||!bs.length||bs.some(b=>!b))return;
+  shots[k]=bs.map((b,i)=>new File([b],'ISM-registrations-'+({u:'units',z:'zones',c:'zones-classic'}[k])+'-'+tag+(bs.length>1?'-p'+(i+1):'')+'.png',{type:'image/png'}))}
+ shotFor=d}catch(e){shots.u=shots.z=shots.c=null}}
+async function doShare(k){
+ const note=$('sharenote'),btn=$({u:'shareU',z:'shareZ',c:'shareC'}[k]);
+ if(!shots[k]||shotFor!==last){btn.disabled=true;await prepShot(last);btn.disabled=false}
+ const fs=shots[k];if(!fs||!fs.length){note.textContent='Could not make the image just now. Please try again.';return}
+ try{if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,title:'ISM Jilla Sammelanam registrations'});return}}
+ catch(e){if(e&&e.name==='AbortError')return}
+ fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},i*700));
+ note.textContent=(fs.length>1?fs.length+' images saved':'Image saved')+'. Send '+(fs.length>1?'them':'it')+' to the Jilla team WhatsApp group from your gallery or downloads.'}
+
+window.__render=render;
+load();
+})();
+</script>
+</body>
+</html>
