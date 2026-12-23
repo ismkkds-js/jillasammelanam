@@ -61,7 +61,7 @@ try {
     catch { throw new Error('Could not reach Telegram.'); }
     if (!resp.ok || !json.ok) throw new Error('Telegram refused the images: ' + String(json.description || resp.status).replace(/bot\d+:[\w-]+/g, 'bot***'));
   }
-  console.log(`Posted ${files.length} image(s): ${res.total.regs} registrations, ${res.total.people} people.`);
+  console.log(`Posted ${files.length} image(s) to Telegram.`); // no figures in public logs
 } catch (e) {
   console.error(String(e && e.message || 'Failed.').split(TEAM_KEY).join('***').split(TG_TOKEN).join('***'));
   code = 1;
