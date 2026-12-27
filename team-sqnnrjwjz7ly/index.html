@@ -118,7 +118,7 @@ footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color
  <div id="msg" class="msg" hidden></div>
  <div class="stats">
   <div class="stat"><b class="num" id="tRegs">–</b><span>Registrations</span></div>
-  <div class="stat"><b class="num" id="tPeople">–</b><span>Total coming</span><small class="inc">രജിസ്റ്റർ ചെയ്തവർ ഉൾപ്പെടെ</small></div>
+  <div class="stat"><b class="num" id="tPeople">–</b><span>Total coming</span><small class="inc">രജിസ്റ്റർ ചെയ്തവർ + കൂടെയുള്ളവർ</small></div>
   <div class="stat today"><b class="num" id="tToday">–</b><span>New today</span></div>
  </div>
  <div class="goal" id="goal" hidden><div class="goalrow"><span class="gl">Minimum target: <b class="num" id="gT"></b> people</span><b class="num" id="gTxt"></b></div><div class="barbg"><div class="barfg" id="gBar"></div></div></div>
@@ -239,10 +239,10 @@ async function drawPages(d,wu,cl){
    x.fillStyle='rgba(247,240,228,.88)';x.font='500 32px '+S;x.fillText('1 Jan 2027 · Town Hall, Kozhikode',P,292);
    x.fillStyle='#F5B900';x.font='700 30px '+S;x.fillText(label,P,352);
    const sy=450,bw=(W-2*P-2*24)/3;
-   [[n(d.total.regs),'Registrations','#650D24'],[n(d.total.people),'Total coming','#650D24','രജിസ്റ്റർ ചെയ്തവർ ഉൾപ്പെടെ'],[(d.total.today?'+':'')+n(d.total.today),'New today','#1f7a45']].forEach((s,i)=>{
+   [[n(d.total.regs),'Registrations','#650D24'],[n(d.total.people),'Total coming','#650D24','രജിസ്റ്റർ ചെയ്തവർ + കൂടെയുള്ളവർ'],[(d.total.today?'+':'')+n(d.total.today),'New today','#1f7a45']].forEach((s,i)=>{
     const bx=P+i*(bw+24);x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(bx,sy,bw,170,22);x.fill();x.stroke();
-    x.textAlign='center';x.fillStyle=s[2];x.font='800 68px '+S;x.fillText(s[0],bx+bw/2,sy+84);
-    x.fillStyle='#6b5a5a';x.font='500 28px '+S;x.fillText(s[1],bx+bw/2,sy+126);if(s[3]){x.font='600 19px '+M;x.fillText(s[3],bx+bw/2,sy+156)}x.textAlign='left'});
+    x.textAlign='center';x.fillStyle=s[2];x.font='800 68px '+S;x.fillText(s[0],bx+bw/2,sy+78);
+    x.fillStyle='#6b5a5a';x.font='500 28px '+S;x.fillText(s[1],bx+bw/2,sy+115);if(s[3]){x.font='600 19px '+M;const L=s[3].split(' + ');x.fillText(L[0],bx+bw/2,sy+140);if(L[1])x.fillText('+ '+L[1],bx+bw/2,sy+162)}x.textAlign='left'});
    if(!cl){const gp=pct(d.total.people,TT);x.fillStyle='#650D24';x.font='800 32px '+S;x.fillText('Minimum target: '+n(TT)+' people',P,sy+232);x.textAlign='right';x.fillStyle='#201B1B';x.font='800 30px '+S;x.fillText(n(d.total.people)+' so far · '+gp+'%',W-P,sy+232);x.textAlign='left';
    bar(x,P,sy+250,W-2*P,18,gp);}
   }else{
