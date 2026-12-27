@@ -37,6 +37,7 @@ h1{margin:14px 0 2px;font:800 24px/1.25 "Dash Mal",sans-serif}
 .stat b{display:block;font-size:32px;line-height:1.1;color:var(--maroon)}
 .stat span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 .stat.today b{color:var(--green)}
+.stat small.inc{display:block;font:600 10px/1.3 "Dash Mal",system-ui,sans-serif;color:var(--mut);margin:2px -4px 0}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px;font-size:13px;color:var(--mut)}
 .refresh{border:1.5px solid var(--line);background:var(--card);color:var(--maroon);font-weight:700;border-radius:10px;padding:8px 14px;min-height:40px;white-space:nowrap}
 .refresh[disabled]{opacity:.6}
@@ -124,7 +125,7 @@ footer b{font:700 14px/1.4 "ISM Stencil",Georgia,serif;letter-spacing:.1em;color
  <div id="msg" class="msg" hidden></div>
  <div class="stats">
   <div class="stat"><b class="num" id="tRegs">–</b><span>Registrations</span></div>
-  <div class="stat"><b class="num" id="tPeople">–</b><span>People coming</span></div>
+  <div class="stat"><b class="num" id="tPeople">–</b><span>Total coming</span><small class="inc">രജിസ്റ്റർ ചെയ്തവർ ഉൾപ്പെടെ</small></div>
   <div class="stat today"><b class="num" id="tToday">–</b><span>New today</span></div>
  </div>
  <div class="goal" id="goal" hidden><div class="goalrow"><span class="gl">Minimum target: <b class="num" id="gT"></b> people</span><b class="num" id="gTxt"></b></div><div class="barbg"><div class="barfg" id="gBar"></div></div></div>
@@ -184,7 +185,7 @@ function render(d){
   const rows=units.map(u=>{const uk=z.zone+'|'+u.unit,on=openU.has(uk);
    const nm=on?'<tr class="names"><td colspan="3">'+(u.names?'<ul class="nl">'+u.names.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(x=>'<li>'+esc(x.n)+(x.x?' <span class="x">(+'+n(x.x)+')</span>':'')+'</li>').join('')+'</ul>':'<p class="hint">Names will show after the new Sheet script is deployed.</p>')+'</td></tr>':'';
    return '<tr class="u'+(on?' on':'')+'" data-u="'+esc(uk)+'" tabindex="0" role="button" aria-expanded="'+!!on+'"><td class="'+(u.unit?'':'u-none')+'">'+(u.unit?esc(u.unit):'Unit not given')+(u.unit&&!u.listed?'<span class="typed">(typed)</span>':'')+(u.today?'<span class="new">+'+n(u.today)+' today</span>':'')+'</td><td class="num">'+n(u.regs)+'</td><td class="num">'+n(u.people)+'</td></tr>'+nm}).join('');
-  const tbl=units.length?'<p class="hint">Tap a unit to see names</p><table><thead><tr><th>Unit</th><th>Reg.</th><th>People</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="nounits">No registrations yet.</div>';
+  const tbl=units.length?'<p class="hint">Tap a unit to see names</p><table><thead><tr><th>Unit</th><th>Reg.</th><th>Total</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="nounits">No registrations yet.</div>';
   const ny=z.notYet&&z.notYet.length?'<div class="notyet">No registration yet from '+z.notYet.length+' unit'+(z.notYet.length>1?'s':'')+':<div class="chips">'+z.notYet.map(u=>'<span class="chip">'+esc(u)+'</span>').join('')+'</div></div>':'';
   return '<section class="zone'+(isOpen?' open':'')+(z.regs?'':' empty')+'" data-z="'+esc(z.zone)+'"><button type="button" aria-expanded="'+isOpen+'" aria-controls="'+id+'"><div class="zrow"><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="zname'+(z.zone?'':' none')+'">'+(z.zone?esc(z.zone):'Zone not given')+(z.today?'<span class="new">+'+n(z.today)+' today</span>':'')+'</span><span class="znums"><b class="num">'+n(z.regs)+'</b> reg.</span></div>'+(TARGETS[z.zone]?(()=>{const t=TARGETS[z.zone],q=pct(z.people,t);return '<div class="barbg"><div class="barfg'+(q>=100?' done':'')+'" style="width:'+Math.min(100,q)+'%"></div></div><div class="tgt"><span><b class="num">'+n(z.people)+' / '+n(t)+'</b> people</span><span class="num'+(q>=100?' ok':'')+'">'+(q>=100?'Reached · ':'')+q+'%</span></div>'})():'<div class="tgt"><span><b class="num">'+n(z.people)+'</b> people · No target</span></div>')+'</button><div class="units" id="'+id+'"'+(isOpen?'':' hidden')+'>'+tbl+ny+'</div></section>';
  }).join('');
@@ -245,10 +246,10 @@ async function drawPages(d,wu,cl){
    x.fillStyle='rgba(247,240,228,.88)';x.font='500 32px '+S;x.fillText('1 Jan 2027 · Town Hall, Kozhikode',P,292);
    x.fillStyle='#F5B900';x.font='700 30px '+S;x.fillText(label,P,352);
    const sy=450,bw=(W-2*P-2*24)/3;
-   [[n(d.total.regs),'Registrations','#650D24'],[n(d.total.people),'People coming','#650D24'],[(d.total.today?'+':'')+n(d.total.today),'New today','#1f7a45']].forEach((s,i)=>{
+   [[n(d.total.regs),'Registrations','#650D24'],[n(d.total.people),'Total coming','#650D24','രജിസ്റ്റർ ചെയ്തവർ ഉൾപ്പെടെ'],[(d.total.today?'+':'')+n(d.total.today),'New today','#1f7a45']].forEach((s,i)=>{
     const bx=P+i*(bw+24);x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(bx,sy,bw,170,22);x.fill();x.stroke();
-    x.textAlign='center';x.fillStyle=s[2];x.font='800 68px '+S;x.fillText(s[0],bx+bw/2,sy+92);
-    x.fillStyle='#6b5a5a';x.font='500 28px '+S;x.fillText(s[1],bx+bw/2,sy+140);x.textAlign='left'});
+    x.textAlign='center';x.fillStyle=s[2];x.font='800 68px '+S;x.fillText(s[0],bx+bw/2,sy+84);
+    x.fillStyle='#6b5a5a';x.font='500 28px '+S;x.fillText(s[1],bx+bw/2,sy+126);if(s[3]){x.font='600 19px '+M;x.fillText(s[3],bx+bw/2,sy+156)}x.textAlign='left'});
    if(!cl){const gp=pct(d.total.people,TT);x.fillStyle='#650D24';x.font='800 32px '+S;x.fillText('Minimum target: '+n(TT)+' people',P,sy+232);x.textAlign='right';x.fillStyle='#201B1B';x.font='800 30px '+S;x.fillText(n(d.total.people)+' so far · '+gp+'%',W-P,sy+232);x.textAlign='left';
    bar(x,P,sy+250,W-2*P,18,gp);}
   }else{
@@ -260,7 +261,7 @@ async function drawPages(d,wu,cl){
    x.textAlign='right';x.fillStyle='#fff';x.font='700 28px '+S;x.fillText('Page '+(pi+1)+' of '+N,W-P,86);x.textAlign='left';
   }
   const cR=W-P-24,cM=W-P-200,hy=(pi===0?FIRST:NEXT)-20;
-  x.fillStyle='#6b5a5a';x.font='700 24px '+S;x.fillText(wu?'ZONE / UNIT':'ZONE',P,hy);x.textAlign='right';x.fillText('REG.',cM,hy);x.fillText('PEOPLE',cR,hy);x.textAlign='left';
+  x.fillStyle='#6b5a5a';x.font='700 24px '+S;x.fillText(wu?'ZONE / UNIT':'ZONE',P,hy);x.textAlign='right';x.fillText('REG.',cM,hy);x.fillText('TOTAL',cR,hy);x.textAlign='left';
   pg.chunks.forEach(ch=>{
    const z=ch.z,top=ch.top,hz=ZH+ch.rows.length*UR+(ch.ny?NY:0),ty=top+(cl?45:wu?50:44);
    x.fillStyle='#fffdf8';x.strokeStyle='#e5d8c6';x.lineWidth=2;x.beginPath();x.roundRect(P,top,W-2*P,hz,20);x.fill();x.stroke();
