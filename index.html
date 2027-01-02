@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ismkkds-js.github.io/jillasammelanam/">
 <meta property="og:title" content="ISM കോഴിക്കോട് സൗത്ത് | ജില്ലാ സമ്മേളനം 2027">
-<meta property="og:description" content="1 ജനുവരി 2027, വെള്ളി, വൈകിട്ട് 4 മുതൽ · ടൗൺ ഹാൾ, കോഴിക്കോട്. രജിസ്റ്റർ ചെയ്യൂ, നിങ്ങളുടെ സെൽഫി പോസ്റ്റർ തയ്യാറാക്കൂ.">
+<meta property="og:description" content="1 ജനുവരി 2027, വെള്ളി, വൈകിട്ട് 4 മുതൽ · ടൗൺ ഹാൾ, കോഴിക്കോട്. നിങ്ങളുടെ സെൽഫി പോസ്റ്റർ തയ്യാറാക്കൂ.">
 <meta property="og:image" content="https://ismkkds-js.github.io/jillasammelanam/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -282,19 +282,19 @@ footer b{display:block;font:700 17px/1.4 "ISM Stencil",Georgia,serif;letter-spac
 const CFG={
   countdown:true,               // true = show countdown, false = hide
   selfiePoster:true,            // true = show the selfie poster maker and its buttons, false = hide
-  registrationOpen:true,        // false = hide the Register buttons and form
-  scriptUrl:"https://script.google.com/macros/s/AKfycbx4LzxxNgD9kBsoS2mOubmNudIMw6Tluye5q7_Gwnyjuzz149wYMeS3MXC37FZoV5vO/exec",
+  registrationOpen:false,       // false = hide the Register buttons and form
+  scriptUrl:"PASTE"  /* removed 2 Jan 2027: registration closed */,
   eventTime:"2027-01-01T16:00:00+05:30"   // 1 January 2027, 4:00 PM IST
 };
 /* ================================== */
 (()=>{
 const $=id=>document.getElementById(id);
 const BASE=location.origin+location.pathname;
-const SITE_MSG='ISM കോഴിക്കോട് സൗത്ത് ജില്ലാ സമ്മേളനം, 1 ജനുവരി 2027, വെള്ളി, വൈകിട്ട് 4 മുതൽ, ടൗൺ ഹാൾ, കോഴിക്കോട്. രജിസ്റ്റർ ചെയ്യൂ, സെൽഫി പോസ്റ്റർ തയ്യാറാക്കൂ: ';
+const SITE_MSG='ISM കോഴിക്കോട് സൗത്ത് ജില്ലാ സമ്മേളനം, 1 ജനുവരി 2027, വെള്ളി, വൈകിട്ട് 4 മുതൽ, ടൗൺ ഹാൾ, കോഴിക്കോട്. സെൽഫി പോസ്റ്റർ തയ്യാറാക്കൂ: ';
 
 /* --- switches --- */
 if(!CFG.selfiePoster)document.querySelectorAll('[data-selfie]').forEach(e=>e.hidden=true);
-if(!CFG.registrationOpen){$('regBtn').hidden=true;$('rf').hidden=true;$('regClosed').hidden=false;$('bar').remove()}
+if(!CFG.registrationOpen){$('regBtn').hidden=true;$('rf').hidden=true;$('regClosed').hidden=false;$('bar').remove();localStorage.removeItem('ismReg')}
 
 /* --- countdown: absolute IST time, so it is right in any time zone --- */
 if(CFG.countdown){
